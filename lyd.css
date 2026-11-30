@@ -51,6 +51,12 @@ main.lyd a{color:var(--rust)}
 .story-svg{display:block;width:100%;min-width:760px;height:auto}
 .story-svg .g,.story-svg .o{fill:none;stroke:var(--gold);stroke-width:6;stroke-linejoin:round;stroke-linecap:round}
 .story-svg .o{stroke:var(--orange)}
+.story-svg .g.gr{stroke:#4F7A3A}.story-svg .g.rd{stroke:#A8322A}
+.story-key{list-style:none;margin:18px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:10px 32px;color:var(--tx2);font-size:15px;line-height:1.5}
+.story-key li{display:flex;align-items:baseline;gap:8px}
+.story-key b{color:var(--ink)}
+.story-key .k{flex:none;width:24px;height:5px;border-radius:3px;align-self:center}
+.story-key .k.gr{background:#4F7A3A}.story-key .k.rd{background:#A8322A}
 .story-svg .dash{stroke-dasharray:14 12;stroke-linecap:butt}
 .story-svg .ah{fill:var(--gold)}
 .story-svg .d{fill:var(--ink)}
