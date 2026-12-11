@@ -8,7 +8,7 @@ body{font-family:Poppins,sans-serif;color:var(--tx);background:#FBF9F5;line-heig
 header{background:linear-gradient(160deg,#3A3A3F,#47474D);color:#fff}
 .bar{max-width:980px;margin:0 auto;padding:18px 24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
 .brand{display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none;font-family:Lora,serif;font-weight:700;font-size:20px}
-.brand img{height:60px;width:auto;display:block}
+.brand img{height:72px;width:auto;display:block}
 nav a{display:inline-block;white-space:nowrap;color:#EDE6D6;text-decoration:none;margin-left:18px;font-size:15px;font-weight:600}
 nav a:hover,nav a[aria-current]{color:#fff;text-decoration:underline}
 .hero{max-width:980px;margin:0 auto;padding:40px 24px 56px}
