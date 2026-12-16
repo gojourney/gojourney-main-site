@@ -33,6 +33,7 @@ main.lyd a{color:var(--rust)}
 .lg-w span{font-size:.5em;display:block;line-height:1}
 .lg-your{bottom:.52em}.lg-dream{top:.53em}
 .lg-tm{font:400 .32em Poppins,sans-serif;vertical-align:super;display:inline!important}
+.lg-ltm{position:absolute;left:100%;top:.15em;font:500 .16em/1 Poppins,sans-serif;letter-spacing:.02em}
 .lg-tag{font:600 .2em/1 Poppins,sans-serif;text-transform:uppercase;letter-spacing:.3em;color:var(--deep);margin-top:1.7em}
 /* hero */
 .lyd-hero{background:#F6F2EA;padding:64px 24px 56px}
