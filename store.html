@@ -21,6 +21,16 @@ main.store{max-width:980px}
 .store h2.shelf{font-family:Lora,serif;font-size:28px;margin:54px 0 0;padding-top:26px;border-top:1px solid #E4DCCB}
 .store p.shelf-intro{max-width:760px;margin:8px 0 0}
 .app img.page{max-width:230px;margin:0 auto;border-radius:6px}
+.bundle{background:#F6F2EA;border:1px solid #DDBE86;border-left:6px solid #A8823F;border-radius:12px;padding:18px 20px;margin:18px 0}
+.bundle h3{font-family:Lora,serif;font-size:20px;color:#3A3A3F;margin:0}
+.bundle .bundle-lead{font-size:15.5px;font-weight:600;color:#3A3A3F;margin:4px 0 14px}
+.bundle ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.bundle li a{display:block;text-align:center;font-size:14px;font-weight:600;line-height:1.35;color:#3A3A3F;text-decoration:none}
+.bundle li a span{display:block;margin-top:8px;text-decoration:underline;text-decoration-color:#A8823F;text-underline-offset:3px}
+.bundle li a:hover span,.bundle li a:focus-visible span{color:#7E5F27}
+.app .bundle img{width:100%;max-width:120px;height:auto;margin:0 auto;border-radius:6px;box-shadow:0 4px 12px rgba(58,58,63,.18)}
+.bundle .bundle-note{font-size:14px;color:#635B4E;margin:14px 0 0}
+@media(max-width:420px){.bundle ul{gap:10px}.bundle li a{font-size:13px}}
 @media(max-width:760px){.app{grid-template-columns:1fr;padding:22px;gap:22px}.app figure{max-width:320px;margin:0 auto}}
 </style></head><body>
 <header><div class="bar"><a class="brand" href="/" aria-label="GO Journey, Inc. home"><img src="/logo-go-journey-living.png" alt="GO Journey, Inc. Living"></a><nav><a href="/">Home</a><a href="/#consulting">Consulting</a><a href="/living-your-dream.html">Living Your Dream</a><a href="/living-apps.html">No Cost Living Apps</a><a href="/into-tech.html">Into Tech</a><a href="/store.html" aria-current="page">Store</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a></nav></div>
@@ -38,7 +48,9 @@ main.store{max-width:980px}
 <section class="app" id="living-your-dream"><div>
 <p class="kicker">Paid app</p><h2>Living Your Dream</h2><p class="vault">Your Personal Natural Intelligence Vault</p><p class="price">$9.99</p>
 <p><em>Your dreams, knowledge and wisdom, kept and growing.</em> The flagship program and app of GO Journey, Inc. A guided journal and life planner that helps you discover, declare and live your dream, in three modules.</p>
-<p class="meta"><strong>The bundle:</strong> your app purchase includes the Discover &amp; Declare Your Dream booklet, Your Dream Declaration and the Coloring Book. Find them inside the app, on the Discover Your Dream page.</p>
+<div class="bundle" id="bundle"><h3>The Living Your Dream bundle</h3><p class="bundle-lead">Buy the app and these three come with it, at no extra cost.</p>
+<ul><li><a href="#booklet"><img src="/book-booklet.jpg" width="600" height="968" alt="" loading="lazy"><span>Discover &amp; Declare Your Dream booklet</span></a></li><li><a href="#dream-declaration"><img src="/book-declaration.jpg" width="600" height="776" alt="" loading="lazy"><span>Your Dream Declaration</span></a></li><li><a href="#coloring-book"><img src="/book-coloring.jpg" width="600" height="776" alt="" loading="lazy"><span>Living Your Dream Coloring Book</span></a></li></ul>
+<p class="bundle-note">Find them inside the app, on the Discover Your Dream page.</p></div>
 <p class="meta">A one-time purchase for any device. Secure checkout by Stripe, and you come straight back to the app, unlocked. On Android, you can also get it on Google Play.</p>
 <div class="btns"><a class="cta" href="https://buy.stripe.com/00w8wOgsF14q1ez5vm6g801">Buy Living Your Dream, $9.99</a><a class="alt" href="https://play.google.com/store/apps/details?id=be.gojourney.journal">Get it on Google Play</a><a class="alt" href="/living-your-dream.html">Learn more</a></div>
 </div><figure><img class="tall" src="/shot-phone-cover.jpg" width="520" height="1040" alt="The Living Your Dream cover on a phone" loading="lazy"></figure></section>
