@@ -103,3 +103,14 @@ main.lyd a{color:var(--rust)}
 .pw-trx{font-size:14px;line-height:1.6;color:var(--tx2)}
 .pw .pw-go{margin-top:auto;align-self:flex-start;padding:10px 20px;font-size:15px}
 .pw-note{font-size:13.5px;color:#6b6b70;margin:6px 0 0}
+
+/* books and printables */
+.bk-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:22px;margin-top:26px}
+.bk{background:#fff;border:1px solid #E4DCCB;border-top:6px solid #DDBE86;border-radius:16px;padding:20px;display:flex;flex-direction:column}
+.bk img{width:100%;max-width:170px;height:auto;margin:0 auto 14px;display:block;border-radius:6px;border:1px solid #E4DCCB;box-shadow:0 8px 20px rgba(58,58,63,.14)}
+.bk h3{font-family:Lora,serif;font-size:19px;margin:0 0 2px}
+.bk p{font-size:15px;margin:0 0 10px}
+.bk .bk-price{font-family:Lora,serif;font-weight:700;color:#7E5F27;font-size:16px}
+.bk .bk-btns{margin-top:auto;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.lyd .bk .btn{padding:10px 20px;font-size:15px}
+.bk .bk-pay{font-weight:600;font-size:14.5px;color:#7E5F27}
