@@ -53,13 +53,13 @@ main.store{max-width:980px}
 </div><figure><img src="/into-tech-hero.jpg" width="1200" height="675" alt="Into Tech on a phone, showing lanes that fit you" loading="lazy"></figure></section>
 
 <section class="app" id="living-your-dream"><div>
-<p class="kicker">Paid app</p><h2>Living Your Dream</h2><p class="vault">Your Personal Natural Intelligence Vault</p><p class="price">$9.99</p>
+<p class="kicker">Paid app</p><h2>Living Your Dream</h2><p class="vault">Your Personal Natural Intelligence Vault</p><p class="price" id="lyd-price">$9.99</p><p class="meta" id="lyd-sale" hidden>New Year's sale, regularly $9.99. Through Monday, January 11.</p>
 <p><em>Your dreams, knowledge and wisdom, kept and growing.</em> The flagship program and app of GO Journey, Inc. A guided journal and life planner that helps you discover, declare and live your dream, in three modules.</p>
 <div class="bundle" id="bundle"><h3>The Living Your Dream bundle</h3><p class="bundle-lead">Buy the app and these three come with it, at no extra cost.</p>
 <ul><li><a href="#booklet"><img src="/book-booklet.jpg" width="600" height="968" alt="" loading="lazy"><span>Discover &amp; Declare Your Dream booklet</span></a></li><li><a href="#dream-declaration"><img src="/book-declaration.jpg" width="600" height="776" alt="" loading="lazy"><span>Your Dream Declaration</span></a></li><li><a href="#coloring-book"><img src="/book-coloring.jpg" width="600" height="776" alt="" loading="lazy"><span>Living Your Dream Coloring Book</span></a></li></ul>
 <p class="bundle-note">Find them inside the app, on the Discover Your Dream page.</p></div>
-<p class="meta">A one-time purchase for any device. Secure checkout by Stripe, and you come straight back to the app, unlocked. On Android, you can also get it on Google Play.</p>
-<div class="btns"><a class="cta" href="https://buy.stripe.com/00w8wOgsF14q1ez5vm6g801">Buy Living Your Dream, $9.99</a><a class="alt" href="https://play.google.com/store/apps/details?id=be.gojourney.journal">Get it on Google Play</a><a class="alt" href="/living-your-dream.html">Learn more</a></div>
+<p class="meta">A one-time purchase for iPhone, iPad, Mac, Windows or Android. It opens in your browser, with nothing to download. Secure checkout by Stripe, and you come straight back to the app, unlocked. On Android, you can also get it on Google Play.</p>
+<div class="btns"><a class="cta" id="lyd-buy" href="https://buy.stripe.com/00w8wOgsF14q1ez5vm6g801">Buy Living Your Dream, $9.99</a><a class="alt" href="https://play.google.com/store/apps/details?id=be.gojourney.journal">Get it on Google Play</a><a class="alt" href="/living-your-dream.html">Learn more</a></div>
 </div><figure><img class="tall" src="/shot-phone-cover.jpg" width="520" height="1040" alt="The Living Your Dream cover on a phone" loading="lazy"></figure></section>
 
 <section class="app" id="womb-time"><div>
@@ -113,4 +113,15 @@ main.store{max-width:980px}
 <div class="btns"><a class="cta" href="/books/Kids-Dream-Declaration.pdf" download>Download the Kids' Declaration</a><a class="alt" href="https://buy.stripe.com/7sY3cu7W95kG0av1f66g806">Pay what you want</a></div>
 </div><figure><img class="page" src="/book-kids-declaration.jpg" width="600" height="776" alt="The Kids' Dream Declaration page, with I Am, My Dream Is and a pledge to pursue my dream" loading="lazy"></figure></section>
 </main>
-<footer><div>© 2026 GO Journey, Inc. Living Your Dream™, KnowMe Index™ and Occupational Maturity Journey™ are trademarks of GO Journey, Inc.<br>Contact: <a href="mailto:go@gojourney.be">go@gojourney.be</a> · App help: <a href="mailto:help@gojourney.be">help@gojourney.be</a> · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a></div></footer></body></html>
+<footer><div>© 2026 GO Journey, Inc. Living Your Dream™, KnowMe Index™ and Occupational Maturity Journey™ are trademarks of GO Journey, Inc.<br>Contact: <a href="mailto:go@gojourney.be">go@gojourney.be</a> · App help: <a href="mailto:help@gojourney.be">help@gojourney.be</a> · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a></div></footer><script>
+/* New Year's sale on Living Your Dream: $6.99 until the end of January 11, 2027 (Eastern time), then the page shows $9.99 again by itself.
+   The Stripe promotion code NEWYEARYOU takes off the $3.00 and expires at the same moment. */
+(function(){
+  if(Date.now()>=Date.parse('2027-01-12T00:00:00-05:00')) return;
+  var b=document.getElementById('lyd-buy');
+  document.getElementById('lyd-price').textContent='$6.99';
+  document.getElementById('lyd-sale').hidden=false;
+  b.textContent='Buy Living Your Dream, $6.99'; b.href+='?prefilled_promo_code=NEWYEARYOU';
+})();
+</script>
+</body></html>
