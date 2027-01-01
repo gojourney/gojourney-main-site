@@ -373,7 +373,7 @@ $('grid').append(...apps.map(a => {
   const shot = document.createElement('div');
   shot.className = 'shot'; shot.ariaHidden = 'true';
   const f = document.createElement('iframe');
-  f.setAttribute('sandbox', 'allow-scripts'); f.tabIndex = -1; f.title = ''; f.srcdoc = wrap(codeOf(a), {});
+  f.setAttribute('sandbox', 'allow-scripts'); f.tabIndex = -1; f.setAttribute('scrolling', 'no'); f.title = ''; f.srcdoc = wrap(codeOf(a), {});
   shot.append(f);
   const b = tag('button', 'Open');
   b.setAttribute('aria-label', 'Open ' + a.title);
