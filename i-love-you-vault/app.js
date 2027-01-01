@@ -40,10 +40,15 @@ faith:{label:'Faith sibling',head:'For my faith sibling',art:art('#3a3a3f',`<cir
 m:['I love you. I am thankful that we walk in faith together.','I love you. You are in my prayers today.','I love you. Your kindness strengthens my faith.','I love you. You are family to me, and you are never alone.','I love you. May you have peace today, and feel how much you are cared for.']}
 });
 const $=i=>document.getElementById(i),K='ily-v1';
-let S={names:{},me:'',at:{},own:{},log:[],big:false,drafts:{},letters:[],edrafts:{},eletters:[]},who='',view='home',editing=false,gid='',pid='';
+const fresh=()=>({names:{},me:'',at:{},own:{},log:[],big:ls.get('ily-big')==='1',drafts:{},letters:[],edrafts:{},eletters:[]});
+const ls=Vault.ls; // one storage layer, so an optional passcode covers everything (vault.js)
+let S=fresh(),who='',view='home',editing=false,gid='',pid='';
 // Link within one "I love you", keeping the chosen person from the Book of Names.
 const go=v=>pid?`#${who}-${v||'letter'}-${pid}`:'#'+who+(v?'-'+v:'');
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(S));return true}catch(e){return false}};
+const save=()=>ls.set(K,JSON.stringify(S));
+const load=()=>{S=fresh();try{Object.assign(S,JSON.parse(ls.get(K))||{})}catch(e){}const b=ls.get('ily-big');if(b!==null)S.big=b==='1'};
+// With a passcode on, a save is only sure once the scrambled copy is written.
+const sure=()=>Vault.on()?Vault.flush():true;
 const list=()=>P[who].m.concat(S.own[who]||[]);
 const at=()=>Math.min(S.at[who]||0,list().length-1);
 const body=()=>list()[at()];
@@ -60,12 +65,15 @@ function letter(){
   $('change').textContent=editing?_('Done'):_('Change the words');$('other').hidden=editing}
 function draw(focus){
   const p=P[who];
-  for(const v of ['cover','home','letter','send','aloud','done','god','gwrite','gdraw','gread','keep','about','book','person','yhome','ypage','yhelp','ysample','pay','map'])$('v-'+v).hidden=v!==view;
-  $('foot').hidden=['cover','home','about'].includes(view);
-  document.querySelector('.langs').hidden=!['cover','home'].includes(view);
-  $('back').hidden=['cover','home','done'].includes(view);
+  for(const v of ['cover','home','letter','send','aloud','done','god','gwrite','gdraw','gread','keep','about','lock','code','copy','book','person','yhome','ypage','yhelp','ysample','pay','map'])$('v-'+v).hidden=v!==view;
+  $('foot').hidden=['cover','home','about','lock'].includes(view);
+  document.querySelector('.langs').hidden=!['cover','home','lock'].includes(view);
+  $('back').hidden=['cover','home','done','lock'].includes(view);
   if(view[0]==='g'){$('back').href=view==='god'?'#home':(view==='gwrite'||view==='gdraw')&&gid?`#${bx}-read-${gid}`:'#'+bx;drawGod()}
   else if(view==='about')$('back').href='#home';
+  else if(view==='lock')drawLock();
+  else if(view==='code'){$('back').href='#home';drawCode()}
+  else if(view==='copy'){$('back').href=paid()?'#home':'#';drawCopy()}
   else if(view==='keep'){$('back').href=from;$('knote').textContent=$('knote2').textContent=$('kremnote').textContent='';drawKeep()}
   else if(view==='book'){$('back').href='#home';drawBook()}
   else if(view==='pay'){$('back').href='#';drawThought()}
@@ -75,7 +83,7 @@ function draw(focus){
   else if(view==='ypage'){$('back').href='#glory';drawPage()}
   else if(view==='person'){$('back').href='#book';drawPerson()}
   else $('back').href=view==='letter'?(pid?'#book':'#home'):view==='aloud'&&who!=='self'?go('send'):go();
-  if(view==='home')$('tally').textContent=tally();
+  if(view==='home'){$('tally').textContent=tally();$('hlock').hidden=!Vault.on()}
   if(view==='letter'){
     $('forwho').textContent=pid?_('For ')+toName():p.head;$('mini').innerHTML=p.art;
     $('theirs').hidden=who==='self'||!!pid;drawPicks();$('their').value=S.names[who]||'';$('mine').value=S.me;
@@ -92,6 +100,7 @@ function draw(focus){
   const h1=[...$('v-'+view).querySelectorAll('h1')].find(e=>!e.closest('[hidden]')),app='I Love You Vault';
   document.title=view==='cover'||view==='home'||!h1?app:h1.textContent+' | '+app;
   for(const e of document.querySelectorAll('[aria-invalid]'))flag(e);
+  if(view!=='code'){cmode=byCode?cmode:'';newPass=newRec='';hush('c-now','c-new','c-two','c-see','c-done');$('ccode').textContent=''}
   if(focus&&h1){scrollTo(0,0);h1.tabIndex=-1;h1.focus({preventScroll:true})}}
 // Ties an error message to its box, for people who use a screen reader.
 const flag=(e,note)=>{if(note){e.setAttribute('aria-invalid','true');e.setAttribute('aria-describedby',note)}else{e.removeAttribute('aria-invalid');e.removeAttribute('aria-describedby')}};
@@ -110,13 +119,13 @@ enemy:{name:'Letters to Enemy',L:'eletters',D:'edrafts',path:'/lists/enemy',star
 // kept: what the Claude account holds now. mode: wait, on (account answered) or off (no account here).
 for(const [k,b] of Object.entries(BOX))Object.assign(b,{k,kept:[],col:null,mode:'wait',chain:Promise.resolve()});
 const EVERY=Object.values(BOX),here=()=>_('this device'),Here=()=>here()[0].toUpperCase()+here().slice(1);
-let bx='god',flash='',files={save:async({filename,data})=>{const a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type:filename.endsWith('html')?'text/html':'text/plain'}));a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}},from='#home';
+let bx='god',flash='',files={save:async({filename,data})=>{
+  // On iPhone and iPad a saved copy goes through the share sheet, where "Save to Files" is.
+  if(/\.json$/.test(filename)&&(/iPhone|iPad/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)){let f;try{f=new File([data],filename,{type:'application/json'});if(!navigator.canShare({files:[f]}))f=null}catch(e){f=null}
+    if(f)try{return await navigator.share({files:[f]})}catch(e){if(e.name==='AbortError')throw {code:'declined'}}}
+  const a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type:/html$/.test(filename)?'text/html':/json$/.test(filename)?'application/json':'text/plain'}));a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}},from='#home';
 const B=()=>BOX[bx],withClaude=()=>false;
 const key=(b,id)=>`ily-letter:${b.k}:${id}`,goneKey=id=>'ily-gone:'+id;
-const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},
-  set(k,v){try{localStorage.setItem(k,v);return localStorage.getItem(k)===v}catch(e){return false}},
-  del(k){try{localStorage.removeItem(k);return true}catch(e){return false}},
-  keys(){try{return Object.keys(localStorage)}catch(e){return []}}};
 const getL=(b,id)=>{try{const v=JSON.parse(ls.get(key(b,id)));return v&&typeof v.text==='string'?{...v,id}:null}catch(e){return null}};
 const putL=(b,{id,t,text,c,ink})=>ls.set(key(b,id),JSON.stringify({t,text,...(c?{c}:{}),...(ink?{ink}:{})}));
 const allOf=b=>{const p=key(b,'');return ls.keys().filter(k=>k.startsWith(p)).map(k=>getL(b,k.slice(p.length))).filter(Boolean).sort((a,z)=>z.t-a.t)};
@@ -151,7 +160,7 @@ function drawGod(){const b=B();
   if(view==='gwrite'){$('gpen').href=`#${bx}-draw`;$('gpen').hidden=!!gid;$('gwhead').textContent=gid?_('Change your letter'):_(b.write);$('gwnote').textContent='';$('gtext').setAttribute('aria-label',_(b.write));
     $('starts').innerHTML=b.starts.map(t=>`<button type="button">${_(t)}…</button>`).join('');
     $('gtext').value=S[b.D][gid||'new']??(gid?find(b,gid)?.text:_(b.start))??_(b.start)}}
-const refresh=()=>{drawOld();if(view==='god')drawList();if(view==='gread')drawRead();if(view==='keep'&&$('ksure').hidden)drawKeep()};
+const refresh=()=>{if(Vault.locked())return;drawOld();if(view==='copy')drawSave();if(view==='god')drawList();if(view==='gread')drawRead();if(view==='keep'&&$('ksure').hidden)drawKeep()};
 
 // Sends letters to the Claude account. Runs only while the writer has chosen Claude.
 const push=b=>b.chain=b.chain.then(async()=>{
@@ -201,9 +210,10 @@ $('pundo').onclick=()=>{pad.s.pop();showPad();putPad();if($('pundo').disabled)$(
 $('pmore').onclick=()=>{pad.h=Math.min(9000,pad.h+560);showPad();putPad()};
 $('pclear').onclick=()=>{$('pcsure').hidden=false;$('pcno').focus()};$('pcno').onclick=()=>{$('pcsure').hidden=true;$('pclear').focus()};
 $('pcyes').onclick=()=>{pad={h:900,s:[]};$('pcsure').hidden=true;showPad();putPad();$('gdhead').focus()};
-$('gdkeep').onclick=()=>{if(!pad.s.length){$('gdnote').textContent=_('Write a few words first.');return}
+$('gdkeep').onclick=async()=>{if(!pad.s.length){$('gdnote').textContent=_('Write a few words first.');return}
   const b=B(),old=gid?find(b,gid):null;
-  if(!putL(b,{id:old?gid:newId(),t:old?old.t:Date.now(),text:'',ink:pad})){$('gdnote').textContent=padNote();return}
+  const nid=old?gid:newId();$('gdkeep').disabled=true;const ok=putL(b,{id:nid,t:old?old.t:Date.now(),text:'',ink:pad})&&await sure();$('gdkeep').disabled=false;
+  if(!ok){if(!old)ls.del(key(b,nid));$('gdnote').textContent=padNote();return}
   ls.del(padKey());flash=_('Your letter is kept in {0},',_(b.name))+_(' on {0}.',here());location.hash=bx};
 $('gprint').onclick=()=>{const l=find(B(),gid);if(l?.ink)savePaper(_(B().name),`<section><h1>${esc(day(l.t))}</h1>${inkSvg(l.ink)}</section>`,'grnote')};
 $('gtext').oninput=e=>{$('gwnote').textContent='';S[B().D][gid||'new']=e.target.value;save()};
@@ -212,7 +222,8 @@ $('starts').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=
 $('gkeep').onclick=async()=>{const k=bx,b=B(),id=gid,text=$('gtext').value.trim();
   if(!text||text===_(b.start).trim()){$('gwnote').textContent=_('Write a few words first.');flag($('gtext'),'gwnote');$('gtext').focus();return}
   const old=id?find(b,id):null,l={id:old?id:newId(),t:old?old.t:Date.now(),text};
-  if(!putL(b,l)){$('gwnote').textContent=_("Your letter is not kept yet. {0} is not letting this app keep letters. Please copy your words into your own notes.",Here());return}
+  $('gkeep').disabled=true;const ok=putL(b,l)&&await sure();$('gkeep').disabled=false;
+  if(!ok){if(!old)ls.del(key(b,l.id));$('gwnote').textContent=_("Your letter is not kept yet. {0} is not letting this app keep letters. Please copy your words into your own notes.",Here());return}
   if(/Chrome/.test(navigator.userAgent))try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}
   delete S[b.D][id||'new'];save();let extra=_(" on {0}.",here());
   if(withClaude()){$('gkeep').disabled=true;await Promise.race([push(b),new Promise(r=>setTimeout(r,6000))]);$('gkeep').disabled=false;
@@ -283,12 +294,12 @@ const offerAdd=()=>{const n=(S.names[who]||'').trim();$('addname').hidden=!n||!!
 $('book').firstElementChild.insertAdjacentHTML('afterbegin',art('#6b5287',`<path d="M12 62q24-8 48 2 24-10 48-2V68q-24-7-48 3-24-10-48-3z" fill="#3a3a3f"/><path d="M16 18q24-8 44 4v42q-20-11-44-4z" fill="#fbf9f5"/><path d="M104 18q-24-8-44 4v42q20-11 44-4z" fill="#e9dcc0"/><path d="M24 30q14-4 28 1M24 40q14-4 28 1M24 50q14-4 28 1" fill="none" stroke="#a8823f" stroke-width="3" stroke-linecap="round"/><path d="M90 14h9v20l-4.500-4-4.500 4z" fill="#1f6f6c"/>${H(79,42,1.1,'#b5673c')}`));
 $('book').onclick=()=>{location.hash='book'};
 for(const f of PF)$('p-'+f).oninput=()=>{S.pd={id:gid};for(const g of PF)S.pd[g]=$('p-'+g).value;save();$('pnote').textContent=''};
-$('pform').onsubmit=e=>{e.preventDefault();const p={id:gid||newId()};for(const f of PF)p[f]=$('p-'+f).value.trim();
+$('pform').onsubmit=async e=>{e.preventDefault();const p={id:gid||newId()};for(const f of PF)p[f]=$('p-'+f).value.trim();
   const bad=(f,t)=>{$('pnote').textContent=t;flag($('p-'+f),'pnote');$('p-'+f).focus()};
   if(!p.name)return bad('name',_('Please write their name.'));if(!p.rel)return bad('rel',_('Please choose who they are to you.'));
   if(p.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.email))return bad('email',_('Please check the email. It should look like name@example.com.'));
   if(p.phone&&p.phone.replace(/\D/g,'').length<7)return bad('phone',_('Please check the phone number. It looks too short.'));
-  if(!putP(p)){$('pnote').textContent=_("{0} is not letting this app keep names.",Here());return}
+  if(!putP(p)||!await sure()){if(!gid)ls.del(pk(p.id));$('pnote').textContent=_("{0} is not letting this app keep names.",Here());return}
   delete S.pd;save();flash=_("{0} is in your book.",p.name);location.hash='book'};
 $('pdel').onclick=()=>{$('psure').hidden=false;$('pno').focus()};$('pno').onclick=()=>{$('psure').hidden=true;$('pdel').focus()};
 $('pyes').onclick=()=>{const p=getP(gid);ls.del(pk(gid));delete S.pd;save();flash=_("{0} was taken out of your book.",p?.name||_('The name'));location.hash='book'};
@@ -397,9 +408,11 @@ let lastT=null;const paid=()=>!!(getT()||lastT);
 
 function route(focus){endEdit();
   const [w,v,id]=location.hash.slice(1).split('-');
+  if(Vault.locked()){who='';view='lock';return draw(focus)}
   const open=paid();$('covergo').textContent=_(open?'Open':'Pay with my thought');$('covergo').href=open?'#home':'#thought';$('coverfree').hidden=open;
-  if(!w||(!open&&!['thought','about'].includes(w))){who='';view='cover'} // the cover shows each time the app is opened
+  if(!w||(!open&&!['thought','about','copy'].includes(w))){who='';view='cover'} // the cover shows each time the app is opened
   else if(w==='about'){who='';view='about'}
+  else if(w==='passcode'||w==='copy'){who='';view=w==='copy'?'copy':'code'}
   else if(w==='thought'||w==='map'){who='';view=w==='map'?'map':'pay'}
   else if(w==='glory'){who='';gp=Object.hasOwn(G,v||'')?v:'';view=gp?'ypage':v==='help'?'yhelp':v==='sample'?'ysample':'yhome'}
   else if(w==='keep'){if(view!=='keep')from=view==='god'?'#'+bx:'#home';who='';view='keep'}
@@ -470,7 +483,7 @@ function setLang(l){lang=NAMES[l]?l:'en';const root=document.documentElement;roo
   $('stamps').innerHTML=Object.entries(P).map(([k,p])=>`<button class="pick" type="button" data-k="${k}"><span class="stamp">${p.art}<b style="--n:${Math.max(...p.label.split(' ').map(w=>w.length))}">${p.label}</b></span></button>`).join('');
   size()}
 $('stamps').onclick=e=>{const b=e.target.closest('[data-k]');if(b)location.hash=b.dataset.k};
-$('size').onclick=()=>{S.big=!S.big;save();size()};
+$('size').onclick=()=>{S.big=!S.big;if(!Vault.locked())save();ls.set('ily-big',S.big?'1':'0');size()};
 function size(){document.documentElement.classList.toggle('big',S.big);$('size').textContent=S.big?_('Smaller words'):_('Bigger words')}
 $('other').onclick=()=>{S.at[who]=(at()+1)%list().length;save();letter()};
 $('change').onclick=()=>{if(editing)endEdit();else{
@@ -483,6 +496,145 @@ $('mine').oninput=e=>{S.me=e.target.value;save();letter()};
 $('copy').onclick=async()=>{$('status').textContent=await copyText(full())?_('Copied. Now paste it into a message.'):_('Copy did not work. Select your words below and copy them.')};
 $('share').onclick=async()=>{try{await navigator.share({text:full()})}catch(e){if(e.name!=='AbortError')$('copy').click()}};
 for(const b of document.querySelectorAll('.told'))b.onclick=()=>{S.log.push(pid?{who,t:Date.now(),pid}:{who,t:Date.now()});save();location.hash=go('done')};
+// Passcode and saved copies. The scrambling itself is in vault.js.
+const see=(box,...f)=>{$(box).onchange=()=>{for(const i of f)$(i).type=$(box).checked?'text':'password'}};
+see('l-see','l-word');see('c-see','c-now','c-new','c-two');see('o-see','o-word');
+const hush=(...f)=>{for(const i of f){$(i).value='';if(i.includes('-see')||i==='c-done')$(i).checked=false;else if($(i).type==='text')$(i).type='password'}};
+const alarm=on=>{$('alarm').hidden=!on;$('alarmt').textContent=on?_('Your last words are not saved yet. {0} has no room, or is not letting this app save. Copy them somewhere safe before you close the app.',Here()):''};
+Vault.onfail=()=>alarm(true);Vault.onsaved=()=>alarm(false);$('alarmb').onclick=()=>Vault.flush();
+// Takes every private word off the page and out of memory.
+function wipe(){S=fresh();lastT=null;pid=gid=gp=who=flash='';editing=false;Y={};pad={h:900,s:[]};live=null;want=null;newPass='';found=null;byCode=false;
+  for(const e of document.querySelectorAll('main input,main textarea,main select'))if(e.type==='checkbox')e.checked=false;else if(e.type==='file')e.value='';else{e.value='';e.defaultValue=''}
+  for(const i of ['words','final','loud','forwho','letters','gbody','gdate','gink','pad','blist','bnote','gnote','phead','picklist','addname','ychips','yrows','yfields','mythought','rphonet','rmailt','call','tally','count','ccode'])$(i).replaceChildren();
+  for(const i of ['sms','mail','call','msend'])$(i).removeAttribute('href');$('mcopy').onclick=null}
+let lwhy='';
+const toCover=()=>{try{if(location.hash)history.replaceState(null,'','#')}catch(e){location.hash=''}route(true)};
+async function lockNow(why){if(!Vault.on()||Vault.locked())return;$('v-'+view).hidden=true;
+  if(!await Vault.lock()){draw();return}
+  wipe();lwhy=why||'';lmode='pass';alarm(false);toCover()}
+let lmode='pass',byCode=false;
+function drawLock(){$('llabel').textContent=lmode==='code'?_('Recovery code'):_('Passcode');$('lswap').textContent=lmode==='code'?_('Use my passcode'):_('Use my recovery code');
+  $('lnote').textContent=lwhy?_(lwhy):'';$('losure').hidden=true;$('lcnote').textContent=''}
+$('lswap').onclick=()=>{lmode=lmode==='code'?'pass':'code';lwhy='';hush('l-word','l-see');drawLock();$('l-word').focus()};
+$('lform').onsubmit=async e=>{e.preventDefault();const word=$('l-word').value;if(!word){$('lnote').textContent=_('Please type it in first.');flag($('l-word'),'lnote');$('l-word').focus();return}
+  $('lgo').disabled=true;$('lnote').textContent=_('Opening…');const how=lmode,r=await Vault.unlock(word,how);$('lgo').disabled=false;
+  if(r!=='ok'){$('lnote').textContent=r==='broken'?_('What is kept here could not be read. Nothing was erased. If you have a saved copy, save the locked copy below, start over, and load yours.'):how==='code'?_('That code did not fit. Please check each letter and number.'):_('That passcode did not fit. Please try again.');flag($('l-word'),'lnote');$('l-word').focus();return}
+  lwhy='';hush('l-word','l-see');seen=Date.now();load();size();
+  if(how==='code'){byCode=true;cmode='change'}
+  const h=how==='code'?'#passcode':location.hash.length>1?location.hash:paid()?'#home':'#';if(location.hash!==h&&h!=='#')location.hash=h;else route(true);refresh()};
+const today=()=>{const d=new Date();return [d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-')};
+const fail=e=>e?.code==='declined'?_('Nothing was saved. You can try again when you are ready.'):_('The copy was not saved. You can try again.');
+$('lcopy').onclick=async()=>{const f=`i-love-you-vault-locked-${today()}.json`;try{await files.save({filename:f,data:Vault.copyLocked()});$('lcnote').textContent=_('Look for {0} in your downloads.',f)}catch(e){$('lcnote').textContent=fail(e)}};
+$('lover').onclick=()=>{$('losure').hidden=false;$('lono').focus()};$('lono').onclick=()=>{$('losure').hidden=true;$('lover').focus()};
+$('loyes').onclick=()=>{Vault.erase();wipe();toCover()};
+// Locks by itself: 5 minutes out of sight, or 15 minutes without a touch.
+let seen=Date.now(),hid=0;for(const n of ['pointerdown','keydown','scroll','input'])addEventListener(n,()=>{seen=Date.now()},{passive:true,capture:true});
+const due=()=>hid?Date.now()-hid>3e5:Date.now()-seen>9e5,AUTO='The app locked itself to keep your words private.';
+document.addEventListener('visibilitychange',()=>{if(document.hidden){hid=Date.now();return}const d=due();hid=0;if(d)lockNow(AUTO);seen=Date.now()});
+setInterval(()=>{if(due())lockNow(AUTO)},15000);
+Vault.onchange=w=>{if(w==='locked'){wipe();route(true)}else if(w==='off'){load();route(true)}else if(w==='gone'){load();route(false)}else if(!Vault.locked()){load();refresh()}};
+
+// The passcode page. cmode: '' (buttons, or the first form when off), 'change' or 'off'.
+let cmode='',newPass='',newRec='',cflash='';
+function drawCode(){const on=Vault.on(),off=cmode==='off';if(!on)cmode='';
+  $('cstate').textContent=!Vault.able?_('This browser cannot keep a passcode. Your letters are still kept on {0} only.',here()):cflash||(on?_('Your passcode is on.'):_('Your passcode is off.'));cflash='';
+  $('con').hidden=!on||!!cmode;$('cform').hidden=!Vault.able||(on&&!cmode);$('crec').hidden=true;newPass='';newRec='';$('ccode').textContent='';
+  $('chead').textContent=!on?_('Turn on a passcode'):off?_('Turn off the passcode'):_('Change my passcode');
+  $('cnowbox').hidden=!on||(byCode&&!off);$('cnewbox').hidden=off;$('cgo').textContent=off?_('Turn it off'):_('Next');$('ccancel').hidden=!on;
+  hush('c-now','c-new','c-two','c-see','c-done');$('cnote').textContent=on&&byCode&&cmode==='change'?_('You opened the app with your recovery code. Please choose a new passcode now.'):''}
+$('clock').onclick=$('hlock').onclick=()=>lockNow();
+$('cchange').onclick=()=>{cmode='change';drawCode();$(byCode?'c-new':'c-now').focus()};$('coff').onclick=()=>{cmode='off';drawCode();$('c-now').focus()};
+$('ccancel').onclick=()=>{cmode='';drawCode();$('cchange').focus()};
+const easy=p=>/^(.)\1*$/u.test(p)||'01234567890'.includes(p)||'09876543210'.includes(p)||/^(passcode|password|iloveyou|qwerty)\d*$/i.test(p.replace(/\s/g,''));
+$('cform').onsubmit=async e=>{e.preventDefault();const on=Vault.on(),bad=(f,t)=>{$('cnote').textContent=t;flag($(f),'cnote');$(f).focus()};
+  const need=!$('cnowbox').hidden,p=$('c-new').value;
+  if(need&&!$('c-now').value)return bad('c-now',_('Please type your passcode now.'));
+  if(cmode!=='off'){if([...p].length<6)return bad('c-new',_('Please use at least 6 letters or numbers.'));if(easy(p))return bad('c-new',_('That one is too easy to guess. Please choose another.'));
+    if(p!==$('c-two').value)return bad('c-two',_('The two do not match. Please type it again.'))}
+  $('cgo').disabled=true;$('cnote').textContent=_('One moment…');
+  try{if(need&&!await Vault.check($('c-now').value))return bad('c-now',_('That passcode did not fit. Please try again.'));
+    if(cmode==='off'){const r=await Vault.turnOff();if(r!=='ok'){$('cnote').textContent=r==='room'?_('There is not enough room on {0} to turn it off. Your passcode is still on, and nothing was lost.',here()):_('That did not work. Nothing was changed. Please try again.');return}
+      cmode='';byCode=false;drawCode();$('cstate').textContent=_('Your passcode is off. Anyone who opens this app on {0} can read what is here.',here());return}
+    if(view!=='code')return;
+    newPass=p;newRec=Vault.newCode();$('ccode').textContent=newRec;$('cform').hidden=true;$('crec').hidden=false;$('crnote').textContent='';$('c-done').checked=false;$('cyes').textContent=on?_('Use my new passcode'):_('Turn on the passcode');$('cnote').textContent='';$('crhead').focus()}
+  finally{$('cgo').disabled=false}};
+$('ccopy').onclick=async()=>{$('crnote').textContent=await copyText(newRec)?_('Copied. Paste it somewhere private, away from this device.'):_('Copy did not work. Please write it down.')};
+$('cno').onclick=()=>{cmode='';drawCode();$('cstate').textContent=_('Nothing was changed.')+' '+$('cstate').textContent};
+$('cyes').onclick=async()=>{if(!$('c-done').checked){$('crnote').textContent=_('Please write down the code and check the box first.');flag($('c-done'),'crnote');$('c-done').focus();return}
+  const on=Vault.on(),pass=newPass,rec=newRec;$('cyes').disabled=$('cno').disabled=true;$('crnote').textContent=_('One moment…');
+  const r=await(on?Vault.change(pass,rec):Vault.turnOn(pass,rec)).catch(()=>'no');$('cyes').disabled=$('cno').disabled=false;
+  if(r!=='ok'){$('crnote').textContent=r==='room'?_('There is not enough room on {0} for this. Nothing was changed, and nothing was lost.',here()):_('That did not work. Nothing was changed. Please try again.');return}
+  cmode='';byCode=false;cflash=on?_('Your new passcode is on. Your old passcode and old recovery code no longer open this app.'):_('Your passcode is on. You will need it each time you open the app.');
+  if(view==='code'){drawCode();scrollTo(0,0);$('v-code').querySelector('h1').focus({preventScroll:true})}};
+
+// Saved copies.
+const drawSave=()=>{const on=Vault.on();$('csave').hidden=!paid();$('csgo').hidden=!files;
+  $('cslock').textContent=!files?_('This page cannot save a file here. Open it in a browser or on a computer.'):on?_('This file opens only with the passcode or recovery code you have today.'):_('You have no passcode, so anyone who opens this file can read it.');
+  $('cslast').textContent=S.saved?_('Last copy saved: {0}',day(S.saved)):'';$('csnote').textContent=''};
+function drawCopy(){drawSave();
+  want=null;found=null;omode='pass';$('oform').hidden=$('oafter').hidden=true;$('onote').textContent='';hush('o-word','o-see')}
+$('csgo').onclick=async()=>{const f=`i-love-you-vault-copy-${today()}.json`;$('csgo').disabled=true;
+  try{if(!await sure())throw 0;await files.save({filename:f,data:await Vault.copyOut()});S.saved=Date.now();save();$('csnote').textContent=_('Look for {0} in your downloads, then move it somewhere private.',f);$('cslast').textContent=''}catch(e){$('csnote').textContent=fail(e)}$('csgo').disabled=false};
+let want=null,found=null,omode='pass';
+const say=t=>{$('onote').textContent=t;$('onote').scrollIntoView({block:'center'})};
+$('cpick').onclick=()=>$('cfile').click();
+$('cfile').onchange=async()=>{const f=$('cfile').files[0];if(!f)return;want=null;$('oform').hidden=$('oafter').hidden=true;
+  let r=null;try{if(f.size<4e7)r=Vault.copyIn(await f.text())}catch(e){}$('cfile').value='';
+  if(!r)return say(_('This is not a saved copy from I Love You Vault, or it is damaged. Nothing was changed. Look for a file whose name starts with i-love-you-vault.'));
+  if(r.need){want=r.need;omode='pass';$('onote').textContent='';drawWant();$('oform').hidden=false;$('o-word').focus();return}
+  await bringIn(r.data)};
+function drawWant(){$('olabel').textContent=omode==='code'?_('Recovery code from when you saved it'):_('Passcode from when you saved it');$('oswap').textContent=omode==='code'?_('Use my passcode'):_('Use my recovery code')}
+$('oswap').onclick=()=>{omode=omode==='code'?'pass':'code';hush('o-word','o-see');$('onote').textContent='';drawWant();$('o-word').focus()};
+$('oform').onsubmit=async e=>{e.preventDefault();const w=$('o-word').value;if(!w||!want)return say(_('Please type it in first.'));
+  $('ogo').disabled=true;$('onote').textContent=_('Opening…');const d=await Vault.copyOpen(want,w,omode);$('ogo').disabled=false;
+  if(!d){$('onote').textContent=omode==='code'?_('That code did not fit. Please check each letter and number.'):_('That passcode did not fit. Please try again.');flag($('o-word'),'onote');$('o-word').focus();return}
+  want=null;hush('o-word','o-see');$('oform').hidden=true;await bringIn(d)};
+
+// What a saved copy would add here. A file can come from anywhere, so every part is checked before it is used.
+const obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{},json=t=>{try{return JSON.parse(t)}catch(e){return null}},words=(v,n=500000)=>typeof v==='string'?v.slice(0,n):'';
+const okId=i=>/^[a-z0-9]{1,40}$/.test(i||''),when=t=>Number.isFinite(t)&&t>0&&t<8e15?t:Date.now();
+const okInk=k=>{k=obj(k);return Number.isFinite(k.h)&&k.h>=100&&k.h<=9000&&Array.isArray(k.s)&&k.s.length&&k.s.every(a=>Array.isArray(a)&&a.length>2&&a.length%2&&a.every(Number.isFinite))?{h:k.h,s:k.s}:null};
+function plan(data){const puts=new Map(),n={letters:0,names:0,glory:0,more:0,bad:0},has=k=>puts.has(k)||ls.get(k)!==null,put=(k,v)=>puts.set(k,JSON.stringify(v));
+  const mine=Object.fromEntries(EVERY.map(b=>[b.k,allOf(b)])),book=people(),same=(a,b)=>a.text===b.text&&JSON.stringify(a.ink||0)===JSON.stringify(b.ink||0);
+  for(const [k0,t] of Object.entries(obj(data))){const [kind,a,b,x]=k0.replace(/^ily(prev)?-/,'').split(':'),v=obj(json(t));
+    if(kind==='letter'&&Object.hasOwn(BOX,a)&&okId(b)&&x===undefined){const ink=v.ink?okInk(v.ink):null,l={t:when(v.t),text:words(v.text),...(ink?{ink}:{})};
+      if((v.ink&&!ink)||(!ink&&!l.text.trim())){n.bad++;continue}
+      if(mine[a].some(m=>m.t===l.t&&same(m,l)))continue;
+      const id=has(key(BOX[a],b))?newId():b;put(key(BOX[a],id),l);mine[a].push(l);n.letters++}
+    else if(kind==='person'&&okId(a)&&b===undefined){const p={name:words(v.name,200).trim(),rel:v.rel,email:words(v.email,200),phone:words(v.phone,60)};
+      if(!p.name||!RELS.includes(p.rel)){n.bad++;continue}
+      if(book.some(m=>m.name===p.name&&m.rel===p.rel&&(m.email||'')===p.email&&(m.phone||'')===p.phone))continue;
+      const old=getP(a);if(old&&old.name===p.name){const q={name:old.name,rel:old.rel,email:old.email||p.email,phone:old.phone||p.phone};if(q.email!==(old.email||'')||q.phone!==(old.phone||'')){put(pk(a),q);n.names++}continue}
+      put(pk(has(pk(a))?newId():a),p);book.push(p);n.names++}
+    else if(kind==='glory'&&Object.hasOwn(G,a)&&b===undefined){const g=G[a],y=getY(a);let hit=false;
+      for(const [id] of g.f||[]){const w=words(v[id]);if(w.trim()&&!(y[id]||'').trim()){y[id]=w;hit=true}}
+      if(g.rows&&Array.isArray(v.rows)){y.rows=(y.rows||[]).filter(full1);const sig=o=>JSON.stringify(g.rows.f.map(([id])=>o[id]||''));
+        for(const q of v.rows.slice(0,500)){const o={};for(const [id] of g.rows.f){const w=words(obj(q)[id]);if(w)o[id]=w}if(full1(o)&&!y.rows.some(m=>sig(m)===sig(o))){y.rows.push(o);hit=true}}}
+      if(hit){put(yk(a),y);n.glory++}}
+    else if(kind==='pad'&&Object.hasOwn(BOX,a)&&(b==='new'||okId(b))&&x===undefined){const ink=okInk(v),k=`ily-pad:${a}:${b}`;if(ink&&!has(k)){put(k,ink);n.more++}}
+    else if(kind==='thought'&&a===undefined){const w=words(v.text,600),pl=words(v.place,10);if(w.trim()&&!getT()){put('ily-thought',{text:w,name:words(v.name,40),share:v.share===true,place:pl==='US'||Object.hasOwn(MAP.countries,pl)||(/^US-/.test(pl)&&Object.hasOwn(MAP.states,pl.slice(3)))?pl:''});n.more++}}
+    else if(kind==='v1'&&a===undefined){const q=JSON.parse(JSON.stringify(S));let hit=false;
+      if(words(v.me,200)&&!q.me){q.me=words(v.me,200);hit=true}
+      for(const w of Object.keys(P)){const nm=words(obj(v.names)[w],200);if(nm&&!q.names[w]){q.names[w]=nm;hit=true}
+        const own=obj(v.own)[w],add=(Array.isArray(own)?own:[]).map(t=>words(t)).filter(t=>t.trim()&&!(q.own[w]||[]).includes(t));
+        if(add.length){if(!q.own[w]?.length&&Number.isInteger(obj(v.at)[w])&&v.at[w]>=0)q.at[w]=v.at[w];q.own[w]=[...(q.own[w]||[]),...add];hit=true}}
+      for(const D of ['drafts','edrafts'])for(const [id,t] of Object.entries(obj(v[D])))if((id==='new'||okId(id))&&words(t).trim()&&!(q[D][id]||'').trim()){q[D][id]=words(t);hit=true}
+      const seenLog=new Set(q.log.map(l=>l.t+l.who));for(const l of (Array.isArray(v.log)?v.log:[]).slice(-5000)){const o=obj(l);if(Object.hasOwn(P,o.who)&&Number.isFinite(o.t)&&!seenLog.has(o.t+o.who)){q.log.push({who:o.who,t:o.t,...(okId(o.pid)?{pid:o.pid}:{})});hit=true}}
+      if(hit){q.log.sort((a,z)=>a.t-z.t);put(K,q);n.more++}}}
+  return {puts,n}}
+// All of it, or none of it.
+async function putAll(puts){const was=[...puts.keys()].map(k=>[k,ls.get(k)]);let ok=true;
+  for(const [k,v] of puts)if(!ls.set(k,v)){ok=false;break}
+  if(ok)ok=await sure();
+  if(!ok){for(const [k,v] of was)v===null?ls.del(k):ls.set(k,v);await sure()}
+  return ok}
+async function bringIn(data){let r;try{r=plan(data)}catch(e){return say(_('This is not a saved copy from I Love You Vault, or it is damaged. Nothing was changed. Look for a file whose name starts with i-love-you-vault.'))}
+  const {puts,n}=r;if(puts.size&&!await putAll(puts)){alarm(false);return say(_('There is not enough room on {0} for this copy. Nothing was changed.',here()))}
+  if(puts.size)load();
+  const out=[n.letters&&_('Letters added: {0}.',n.letters),n.names&&_('Names added or filled in: {0}.',n.names),n.glory&&_('Glory pages added to: {0}.',n.glory),n.more&&_('Your own words and notes were added too.'),n.bad&&_('Parts that could not be read and were left out: {0}.',n.bad)].filter(Boolean);
+  const open=paid();$('csave').hidden=!open;$('oafter').hidden=false;$('oopen').href=open?'#home':'#thought';$('opass').hidden=Vault.on()||!Vault.able||!open;refresh();
+  say((puts.size?_('Your copy is loaded.'):_('Everything in this copy is already here.'))+(out.length?' '+out.join(' '):''))}
+
 addEventListener('hashchange',()=>route(true));
 // Adding to the home screen: a button where the browser offers one, steps everywhere else, nothing once it is installed.
 const each=(q,f)=>document.querySelectorAll(q).forEach(f);let ask=null;
@@ -491,7 +643,7 @@ if(/Android/.test(navigator.userAgent))each('.ii',e=>{e.hidden=true});if(/iPhone
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;each('.instb',b=>{b.hidden=false});each('.ia',x=>{x.hidden=true})});
 addEventListener('appinstalled',()=>each('.inst',e=>{e.hidden=true}));
 each('.instb',b=>{b.onclick=async()=>{if(!ask)return;ask.prompt();await ask.userChoice;ask=null;each('.instb',x=>{x.hidden=true});each('.ia',x=>{x.hidden=false})}});
-const start=d=>{try{Object.assign(S,JSON.parse(localStorage.getItem(K))||{})}catch(e){}
+const start=d=>{load();
   if(d&&d.S)Object.assign(S,d.S);setLang(ls.get('ily-lang')||(navigator.language||'en').slice(0,2).toLowerCase());route(false);connect()};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({S:{big:S.big}})); // never hand letters, names or contact details to the host
 if(hot?.ready)hot.ready(start);else start();

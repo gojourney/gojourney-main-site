@@ -74,3 +74,8 @@ aside{border-left:4px solid #a8823f;padding:4px 0 4px 14px;margin:10px 0;font-si
 #stamps .stamp{height:100%}
 /* a long name shrinks just enough to fit its stamp; --n is its longest word */
 #stamps .pick{container-type:inline-size}#stamps b{font-size:min(1.05rem,calc((100cqi - 24px)/(var(--n)*.73)))}
+
+/* passcode and saved copies */
+#alarm{background:var(--soft);border-color:var(--heart);position:sticky;top:8px;z-index:5}#alarm button{width:100%}
+#ccode{font:700 1.45rem/1.7 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em;text-align:center;user-select:all;overflow-wrap:anywhere;word-spacing:.3em}
+.stack>.btn{width:100%}button.wide:not(.pick){display:flex}#cpick{margin:14px 0}#hlock{margin:0 0 8px}
