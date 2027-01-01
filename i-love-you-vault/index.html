@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>I Love You Vault | GO Journey, Inc.</title><meta name="description" content="Say “I love you” while you can. Loving notes, private letters, a Book of Names and Glory, made with seniors in mind. Free during the I Love You Revolution: a penny for your thoughts.">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#3a3a3f">
+<meta property="og:type" content="website"><meta property="og:site_name" content="GO Journey, Inc."><meta property="og:url" content="https://www.gojourney.be/i-love-you-vault/"><meta property="og:title" content="I Love You Vault"><meta property="og:description" content="Say “I love you” while you can. Loving notes, private letters, a Book of Names and Glory, made with seniors in mind. Free during the I Love You Revolution: a penny for your thoughts."><meta property="og:image" content="https://www.gojourney.be/share-go-journey.png">
+<link rel="icon" href="/i-love-you-vault/icon-192.png"><link rel="apple-touch-icon" href="/i-love-you-vault/icon-180.png"><meta name="apple-mobile-web-app-title" content="I Love You"><link rel="manifest" href="/i-love-you-vault/manifest.json">
+<link rel="stylesheet" href="/i-love-you-vault/app.css">
+</head><body><main>
+<header><a class="btn" id="back" href="#home">Back</a><div class="langs" role="group" aria-label="Languages"></div><button id="size" type="button">Bigger words</button></header>
+
+<section id="v-cover"><div class="logo"><img class="lt" src="/i-love-you-vault/living-on-light.png" alt="LIVING" width="2000" height="540"><img class="dk" src="/i-love-you-vault/living-on-dark.png" alt="LIVING" width="2000" height="540"></div>
+<h1 tabindex="-1">I Love You Vault</h1><p class="tag">Loving Me, Family, Community, and Life</p>
+<a class="btn main" id="covergo" href="#thought">Pay with my thought</a><p id="coverfree" style="text-align:center">Free during the I Love You Revolution. Answer one question to open the app. No card needed.</p>
+<div class="rev"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="38" fill="#b5673c"/><circle cx="40" cy="40" r="31" fill="none" stroke="#f6f2ea" stroke-width="2" stroke-dasharray="1 5" stroke-linecap="round"/><path fill="#f6f2ea" d="M40 59C26 49 20 42 20 34c0-7 5-11 11-11 4 0 7 2 9 6 2-4 5-6 9-6 6 0 11 4 11 11 0 8-6 15-20 25z"/></svg><div><h2>I Love You Revolution</h2><p>A Penny for Your Thoughts</p></div></div>
+<blockquote><p>We need above all else, Love. This starts with us Loving the creature that God created.</p><p>When we learn to Love self and the gifts bestowed upon us that we did not choose, hate has little time to fester.</p></blockquote>
+<footer class="legal"><p>© 2026 GO Journey, Inc. <a href="/">Website</a> · <a href="/store.html">Store</a> · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a></p></footer></section>
+
+<section id="v-pay" hidden><p class="boxname">A Penny for Your Thoughts</p><h1 tabindex="-1">Who taught you what love is?</h1>
+<p>Your answer opens the app. It stays on this device unless you choose to email it to us.</p>
+<form id="tform" novalidate><label for="t-text">My thought</label><textarea id="t-text" maxlength="600"></textarea><p>Any honest thought is welcome, happy or sad.</p>
+<label for="t-name">First name (if you like)</label><input id="t-name" autocomplete="given-name" autocapitalize="words" maxlength="40">
+<label for="t-land">Country (if you like)</label><select id="t-land" autocomplete="country"></select>
+<div id="tzip" hidden><label for="t-zip">ZIP code (if you like)</label><input id="t-zip" inputmode="numeric" autocomplete="postal-code" maxlength="10"><p>We turn this into your state. We do not keep your ZIP code.</p></div>
+<label class="tick" for="t-share"><input type="checkbox" id="t-share"><span>You may share my thought with others, with my first name if I gave it.</span></label>
+<p>Thoughts are not read right away. If you are in danger, call 911. If you are thinking about ending your life, call or text 988.</p>
+<p class="note" id="tnote" role="status"></p><div class="stack"><button class="main" type="submit">Pay with my thought</button></div></form></section>
+
+<section id="v-map" hidden><p class="boxname">I Love You Revolution</p><h1 tabindex="-1">Thank you for your honest thought</h1><p>You are welcome here. If there is more to say, you can write it in private, in <a href="#god">Letters to God</a> or <a href="#enemy">Letters to Enemy</a>.</p>
+<a class="btn main" href="#home" style="margin-top:16px">Open I Love You Vault</a>
+<div class="inst"><h2>Keep the app on your device</h2><p>Add it to your home screen, and it opens like any other app, even without internet.</p><button class="instb" type="button" hidden>Add to my home screen</button>
+<p class="ia"><b>On Android:</b> open your browser’s menu (the three dots) and tap “Add to Home screen” or “Install app”.</p><p class="ii"><b>On iPhone or iPad:</b> open this page in Safari, tap the Share button, then tap “Add to Home Screen”. Do this before you write anything, and always open the app from there. If you stay in Safari and do not come back for a while, Safari can erase what you wrote. The app will ask for your thought one more time.</p></div><h2>My thought</h2><p class="words paper" id="mythought"></p>
+<h2>Add your voice</h2><p>Your thought is only on this device. If you would like GO Journey, Inc. to read it, send it by email. We will see your email address, and we share a thought only if you checked the box.</p>
+<div class="stack"><a class="btn" id="msend">Email my thought</a><button id="mcopy" type="button">Copy my thought</button><a class="btn" href="#thought">Leave a different thought</a></div><p class="note" id="mnote" role="status"></p></section>
+
+<section id="v-home" hidden><div class="logo"><img class="lt" src="/i-love-you-vault/loving-me-on-light.png" alt="LOVING ME" width="2400" height="461"><img class="dk" src="/i-love-you-vault/loving-me-on-dark.png" alt="LOVING ME" width="2400" height="461"></div><h1 tabindex="-1">I Love You Vault</h1><p id="line">Loving Me, Family, Community, and Life</p><h2>Who will you tell “I love you” today?</h2><div id="stamps"></div><div class="wides"><button class="pick wide" id="book" type="button"><span class="stamp"><b>Book of Names<small>Keep the people you love. Tap a name to begin.</small></b></span></button><button class="pick wide" id="god" type="button"><span class="stamp"><b>Letters to God<small>Write from the heart. Your letters stay private.</small></b></span></button><button class="pick wide" id="enemy" type="button"><span class="stamp"><b>Letters to Enemy<small>Say what hurts. These letters are never sent.</small></b></span></button><button class="pick wide" id="glory" type="button"><span class="stamp"><b>Glory<small>If I should die before I wake.</small></b></span></button></div><div id="homeold" class="card" hidden><p class="note" id="homeoldn"></p><a class="btn" href="#keep">See your choices</a></div><p id="tally"></p><a class="btn" href="#about" style="margin-top:22px">About and our other apps</a><footer class="legal"><p>© 2026 GO Journey, Inc.</p><p>Living Your Dream™, LIVING™ and The Heart Line™ are trademarks of GO Journey, Inc.</p><p>Designed and authored by Melissa J. Hill, M.S.Ed. Coded with AI assistance.</p></footer></section>
+
+<section id="v-god" hidden><h1 tabindex="-1" id="gname"></h1><p id="gintro"></p>
+<a class="btn main" id="gnew">Write a letter</a><p class="note" id="gnote" role="status"></p>
+<h2 id="ghead">Your letters</h2><div id="letters"></div><p id="gplace" style="margin-top:22px"></p><a class="btn" href="#keep">Where letters are kept</a><p id="ghelp"></p></section>
+
+<section id="v-gwrite" hidden><p class="boxname"></p><h1 tabindex="-1" id="gwhead"></h1>
+<textarea id="gtext"></textarea>
+<a class="btn" id="gpen" style="margin-top:12px">Write by hand with a pen or finger</a>
+<h2>Need a place to start? Tap one.</h2><div id="starts"></div>
+<p class="note" id="gwnote" role="status"></p>
+<div class="stack" style="margin-top:20px"><button class="main" id="gkeep" type="button">Keep this letter</button></div></section>
+
+<section id="v-gdraw" hidden><p class="boxname"></p><h1 tabindex="-1" id="gdhead"></h1><p>Write on the page with a pen or your finger. To move the screen, slide outside the page.</p>
+<div id="pad" class="ink"></div>
+<div class="two"><button id="pundo" type="button">Undo</button><button id="pmore" type="button">More room</button><button id="pclear" type="button">Start over</button></div>
+<div id="pcsure" hidden><p class="note">Erase everything on this page?</p><div class="two"><button id="pcno" type="button">No, keep it</button><button id="pcyes" type="button">Yes, erase it</button></div></div>
+<p class="note" id="gdnote" role="status"></p>
+<div class="stack"><button class="main" id="gdkeep" type="button">Keep this letter</button><a class="btn" id="gtype">Type a letter instead</a></div></section>
+
+<section id="v-gread" hidden><p class="boxname"></p><h1 tabindex="-1" id="gdate"></h1><p class="words paper" id="gbody"></p><div class="ink" id="gink" hidden></div>
+<div class="two" id="gacts"><a class="btn" id="gedit">Change this letter</a><button id="gcopy" type="button">Copy this letter</button><button id="gprint" type="button">Save this letter to print</button><button id="gdel" type="button">Delete this letter</button></div>
+<div id="gsure" hidden><p class="note">Delete this letter for good? It cannot be brought back.</p><div class="two"><button id="gno" type="button">No, keep it</button><button id="gyes" type="button">Yes, delete it</button></div></div>
+<p class="note" id="grnote" role="status"></p></section>
+
+<section id="v-keep" hidden><h1 tabindex="-1">Where your letters are kept</h1>
+<p class="note" id="kplace"></p><p id="krisk"></p><p class="note" id="knote2" role="status"></p>
+<div id="kold" class="card" hidden><h2 id="koldn"></h2><p id="koldp"></p>
+<button class="main" id="krem" type="button">Remove</button><p class="note" id="kremnote" role="status"></p></div>
+<div class="inst"><h2>Keep the app on your device</h2><p>Add it to your home screen, and it opens like any other app, even without internet.</p><button class="instb" type="button" hidden>Add to my home screen</button>
+<p class="ia"><b>On Android:</b> open your browser’s menu (the three dots) and tap “Add to Home screen” or “Install app”.</p><p class="ii"><b>On iPhone or iPad:</b> open this page in Safari, tap the Share button, then tap “Add to Home Screen”. Do this before you write anything, and always open the app from there. If you stay in Safari and do not come back for a while, Safari can erase what you wrote. The app will ask for your thought one more time.</p></div><h2>Keep your own copy</h2><p>Put your copy somewhere private. Anyone who can open it can read it.</p>
+<div class="stack"><button id="kfile" type="button" hidden>Save a copy as a file</button><button id="kcopy" type="button">Copy all my letters</button></div><p class="note" id="knote" role="status"></p>
+<div hidden><button id="kon"></button><button id="koff"></button><div id="ksure"></div><button id="kno"></button><button id="kyes"></button></div></section>
+
+<section id="v-about" hidden><h1 tabindex="-1">About</h1>
+<p><b>I Love You Vault</b> helps you say “I love you” to yourself, your family, your friends and your faith siblings. It also gives you a private place to write letters to God and to an enemy, and Glory, a place to leave your words and wishes for your family.</p>
+<div class="logo"><img class="lt" src="/i-love-you-vault/living-on-light.png" alt="LIVING" width="2000" height="540"><img class="dk" src="/i-love-you-vault/living-on-dark.png" alt="LIVING" width="2000" height="540"></div>
+<p class="hook">Are you LIVING or just existing.</p>
+<p>GO Journey, Inc. helps people of every age discover, declare and live their dreams.</p><p>Our promise: every individual building wealth for self and posterity.</p>
+<h2>Our other apps</h2><p>Tap one to open its page outside this app.</p><div id="fapps" class="fam"></div>
+<h2>Our printables</h2><div id="fprints" class="fam"></div>
+<div class="stack"><a class="btn main" href="https://www.gojourney.be/store.html" target="_blank" rel="noopener">Visit our store</a></div><p>Or type this address: gojourney.be/store.html</p>
+<h2>Need help?</h2><p>Write to <a href="mailto:help@gojourney.be">help@gojourney.be</a></p>
+<footer class="legal"><p>© 2026 GO Journey, Inc.</p><p>Living Your Dream™, LIVING™ and The Heart Line™ are trademarks of GO Journey, Inc.</p><p>Designed and authored by Melissa J. Hill, M.S.Ed. Coded with AI assistance.</p></footer></section>
+
+<section id="v-book" hidden><h1 tabindex="-1">Book of Names</h1><p class="note" id="bnote" role="status"></p>
+<a class="btn main" href="#book-edit">Add a person</a><h2 id="bhead"></h2><div id="blist"></div>
+<p id="bplace" style="margin-top:22px"></p><button id="bcopy" type="button" style="width:100%">Copy my whole book</button></section>
+
+<section id="v-person" hidden><h1 tabindex="-1" id="phead"></h1><form id="pform" novalidate>
+<label for="p-name">Their name, the way you say it</label><input id="p-name" autocomplete="off" autocapitalize="words" maxlength="80">
+<label for="p-rel">Who they are to you</label><select id="p-rel"></select>
+<label for="p-email">Email (if you like)</label><input id="p-email" type="email" autocomplete="off" maxlength="200">
+<label for="p-phone">Phone (if you like)</label><input id="p-phone" type="tel" autocomplete="off" maxlength="40">
+<p class="note" id="pnote" role="status"></p><div class="stack"><button class="main" type="submit">Keep this person</button><button id="pdel" type="button">Take out of my book</button></div></form>
+<div id="psure" class="card" hidden><p class="note">Take this person out of your book?</p><div class="two"><button id="pno" type="button">No, keep them</button><button id="pyes" type="button">Yes, take out</button></div></div></section>
+
+<section id="v-yhome" hidden><h1 tabindex="-1">Glory</h1><p class="boxname" style="margin-top:-10px">If I should die before I wake</p>
+<p>Leave your words and wishes where your family can find them. Start with any page. You can stop and come back.</p>
+<h2>From my heart</h2><div id="ylist" class="ylist"></div>
+<h2>Legal help</h2><div class="ylist"><a class="btn" href="#glory-help"><b>Get legal help with planning</b><span>A lawyer, an executor, and free help</span></a><a class="btn" href="#glory-sample"><b>See a sample will</b><span>To learn from, not to sign</span></a></div>
+<div id="yold" hidden><h2>Worksheets I started before</h2><p>These are not legal papers. Take your answers to a lawyer.</p><div id="yleg" class="ylist"></div></div>
+<div id="yall" class="card" hidden><h2>Print what I have so far</h2><p>This puts every page you have started into one file. Anyone who opens it can read it.</p><button id="yallb" class="main" type="button">Save my pages to print</button><p class="note" id="yallnote" role="status"></p></div>
+<p id="yplace" style="margin-top:22px"></p><p>If you are thinking about ending your life, please call or text 988 now. Someone will answer, day or night.</p></section>
+
+<section id="v-yhelp" hidden><p class="boxname">Glory</p><h1 tabindex="-1">Get legal help with planning</h1>
+<p>Planning ahead is a gift to your family. Rules differ from state to state, so let someone who knows your state’s law help you with the legal papers.</p>
+<h2>1. Ask a lawyer</h2><p>Look for one who does wills or estate planning. Ask about the price before you begin. Ask which of these you need:</p>
+<ul class="plain"><li><b>A will</b>, which says who gets what and who carries it out.</li><li><b>Medical papers</b>, which say what care you want and who speaks for you.</li><li><b>A power of attorney</b>, which lets someone you trust handle your money if you cannot.</li><li><b>The names on your accounts</b>, such as insurance and retirement. Those names can override your will.</li></ul>
+<h2>2. Choose an executor</h2><p>Your executor is the person who carries out your will. They often take the will to court, gather what you owned, pay bills and taxes, and give out what is left.</p>
+<ul class="plain"><li>Choose someone honest, patient and good with paperwork. It is often a spouse, a grown child or a close friend.</li><li>Ask them first, and choose a second person in case they cannot serve.</li><li>Tell them where your signed will is kept.</li><li>Some states limit who can serve, such as people who live in another state. Ask about yours.</li></ul>
+<h2>3. If you cannot afford a lawyer</h2><p>Tap one to open its page outside this app.</p><div class="fam"><a href="https://www.lsc.gov/about-lsc/what-legal-aid/get-legal-help" target="_blank" rel="noopener"><b>Legal aid near you</b><span>Legal Services Corporation, for people with low incomes</span></a><a href="https://www.lawhelp.org/" target="_blank" rel="noopener"><b>LawHelp.org</b><span>Free legal aid and answers, state by state</span></a><a href="https://abafreelegalanswers.org/" target="_blank" rel="noopener"><b>Free Legal Answers</b><span>Ask a lawyer online. From the American Bar Association</span></a><a href="https://eldercare.acl.gov/" target="_blank" rel="noopener"><b>Eldercare Locator</b><span>Ask about legal help for older adults</span></a></div>
+<p>You can also call the Eldercare Locator at <a href="tel:18006771116">1-800-677-1116</a>, Monday to Friday, 8 a.m. to 9 p.m. Eastern.</p>
+<h2>4. States with their own will form</h2><p>These states have a will form in their law or approved by their top court. Use one only if you live there. The forms are simple and do not fit every family, so read all the directions.</p><div class="fam two"><a href="https://selfhelp.courts.ca.gov/sites/default/files/2026-02/6240-Statutory-will-form.pdf" target="_blank" rel="noopener"><b>California</b><span></span></a><a href="https://legislature.maine.gov/legis/statutes/18-C/title18-Csec2-517.html" target="_blank" rel="noopener"><b>Maine</b><span></span></a><a href="https://www.legislature.mi.gov/documents/mcl/pdf/mcl-700-2519.pdf" target="_blank" rel="noopener"><b>Michigan</b><span></span></a><a href="https://law.justia.com/codes/new-mexico/chapter-45/article-2a/" target="_blank" rel="noopener"><b>New Mexico</b><span></span></a><a href="https://texaslawhelp.org/article/will-forms-approved-by-the-supreme-court-of-texas" target="_blank" rel="noopener"><b>Texas</b><span></span></a><a href="https://docs.legis.wisconsin.gov/document/statutes/853.55.pdf" target="_blank" rel="noopener"><b>Wisconsin</b><span></span></a></div>
+<h2>5. Medical wishes forms</h2><div class="fam"><a href="https://www.caringinfo.org/planning/advance-directives/by-state/" target="_blank" rel="noopener"><b>Free forms for every state</b><span>CaringInfo. Each state’s form has its own directions for signing</span></a></div>
+<p>This page gives general information, not legal advice. We are not connected with these groups.</p><a class="btn" href="#glory-sample">See a sample will</a></section>
+
+<section id="v-ysample" hidden><p class="boxname">Glory</p><p class="stampword" aria-hidden="true">SAMPLE</p>
+<div class="paper" id="smbody"><h1 tabindex="-1">Sample will</h1><p><b>This is a sample to learn from. Ruth Example is a made-up person. Do not sign it or copy it. It is not legal advice, and your state may need different words.</b></p><h2>1. Who I am</h2><p>I am Ruth Example, of Sample County. This is my will. It takes the place of any will I made before.</p><aside><b>Why it is here:</b> It shows whose will it is, and that older wills no longer count.</aside><h2>2. My family</h2><p>I am a widow. I have two grown children, Daniel Example and Grace Example.</p><aside><b>Why it is here:</b> It shows she thought about everyone close to her.</aside><h2>3. My executor</h2><p>I choose my daughter, Grace, to carry out this will. If she cannot serve, I choose my friend, Martha Sample.</p><aside><b>Why it is here:</b> Someone must be in charge. A second choice helps if the first one cannot do it.</aside><h2>4. Children under 18</h2><p>My children are grown, so I do not name a guardian.</p><aside><b>Why it is here:</b> Parents of young children usually name the person they want to raise them. This is one of the most important reasons to have a will.</aside><h2>5. Special gifts</h2><p>I give my piano to Daniel. I give my wedding ring to Grace. I give $500 to Sample Community Church.</p><aside><b>Why it is here:</b> It names certain things for certain people. Clear words help prevent arguments.</aside><h2>6. Everything else</h2><p>I give everything else I own to Daniel and Grace in equal shares. If one of them dies before me, that share goes to that child’s own children. If there are none, it goes to my other child.</p><aside><b>Why it is here:</b> It covers whatever was not listed, and says what happens if someone dies first.</aside><h2>7. Bills and costs</h2><p>My executor will pay my proper debts, my funeral costs and my taxes before giving out the rest.</p><aside><b>Why it is here:</b> Bills are usually paid before gifts are given.</aside><h2>8. Signing</h2><p>[In a real will, Ruth signs and dates here while two adult witnesses watch. The witnesses then sign and give their addresses.]</p><aside><b>Why it is here:</b> A will that is signed the wrong way may not count. Most states need two witnesses, and they should not be people who receive anything in the will. Some states use a notary too. Louisiana requires one.</aside>
+<h2>What this sample leaves out</h2><p>Ruth’s life is simple. Get a lawyer’s help if you own a home or a business, have children from more than one marriage, care for someone with a disability, want to leave someone out, or own property in another state.</p></div>
+<div class="stack" style="margin-top:20px"><a class="btn main" href="#glory-help">Find help with a real will</a><button id="smprint" type="button" hidden>Save the sample to print</button></div><p class="note" id="smnote" role="status"></p></section>
+
+<section id="v-ypage" hidden><p class="boxname">Glory</p><h1 tabindex="-1" id="yhead"></h1><p id="yintro"></p><p class="note" id="ywarn"></p>
+<div id="ypicks" hidden><h2>Tap a name from your Book of Names</h2><div id="ychips" class="two"></div></div>
+<div id="yfields"></div><div id="yrows"></div><button id="yadd" type="button" style="width:100%"></button><p class="note" id="ynote" role="status"></p>
+<div id="ynext" class="card" hidden><h2>What to do next</h2><ul id="ysteps"></ul><div id="ylinks" class="stack"></div><p id="yphone">You can also call the Eldercare Locator at <a href="tel:18006771116">1-800-677-1116</a>, Monday to Friday, 8 a.m. to 9 p.m. Eastern. Ask about legal help for older adults.</p></div>
+<h2>Print this page</h2><div id="yprints" class="stack" hidden><button class="main" id="yprint" type="button">Save this page to print</button><button id="yblank" type="button">Save a blank one to fill in by hand</button></div><p class="note" id="ypnote" role="status"></p><button id="ycopy" type="button" style="width:100%">Copy the words</button></section>
+
+<section id="v-letter" hidden><h1 tabindex="-1" id="forwho"></h1>
+<div id="letter"><span class="stamp" id="mini"></span><p class="words" id="words"></p><textarea id="edit" aria-label="Your message" hidden></textarea></div>
+<div class="two"><button id="other" type="button">Different words</button><button id="change" type="button">Change the words</button></div>
+<div id="picks" hidden><h2>From your Book of Names</h2><div id="picklist" class="two"></div></div>
+<div id="theirs"><label for="their">Their name (if you like)</label><input id="their" autocomplete="off" autocapitalize="words"><button id="addname" type="button" hidden style="width:100%;margin-top:12px"></button></div>
+<label for="mine">Your name (if you like)</label><input id="mine" autocomplete="given-name" autocapitalize="words">
+<div class="stack" style="margin-top:24px"><a class="btn main" id="next"></a></div></section>
+
+<section id="v-send" hidden><h1 tabindex="-1">How would you like to send it?</h1>
+<div class="stack"><button class="main" id="share" type="button">Share it</button><button class="main" id="copy" type="button">Copy the words</button></div>
+<p id="status" role="status"></p>
+<p id="how">After you copy, open your messages, hold your finger on the writing box, and tap Paste.</p>
+<div class="two"><a class="btn" id="sms">Text it</a><a class="btn" id="mail">Email it</a></div>
+<p>If Text or Email does not open, use Copy instead.</p>
+<div id="reach" class="card" hidden><h2>How to reach them</h2><div id="rphone"><p class="reach" id="rphonet"></p><div class="two"><a class="btn" id="call"></a><button id="rphonec" type="button">Copy the phone number</button></div></div>
+<div id="rmail"><p class="reach" id="rmailt"></p><button id="rmailc" type="button" style="width:100%">Copy the email address</button></div><p class="note" id="rnote" role="status"></p></div>
+<div class="stack"><a class="btn" id="toloud">Say it on a call or in person</a></div>
+<h2>Your words</h2><p class="words" id="final"></p>
+<div class="stack" style="margin-top:26px"><button class="main told" type="button">I told them</button></div></section>
+
+<section id="v-aloud" hidden><h1 tabindex="-1" id="loudhead"></h1><p id="loud"></p><button class="main told" type="button">I said it</button></section>
+
+<section id="v-done" hidden><svg id="heart" viewBox="0 0 100 92" aria-hidden="true"><path fill="var(--heart)" d="M50 90C18 66 3 50 3 29 3 13 15 3 28 3c10 0 18 6 22 15C54 9 62 3 72 3c13 0 25 10 25 26 0 21-15 37-47 61z"/></svg>
+<h1 tabindex="-1" id="donehead"></h1><p id="count"></p><a class="btn main" href="#home">Tell someone else</a></section>
+<footer id="foot">I Love You Vault<br>Loving Me, Family, Community, and Life<br><a href="#about">About and our other apps</a></footer>
+</main>
+<script src="/i-love-you-vault/map.js"></script><script src="/i-love-you-vault/lang-es.js"></script><script src="/i-love-you-vault/app.js"></script><script>if('serviceWorker'in navigator)navigator.serviceWorker.register('/i-love-you-vault/sw.js',{scope:'/i-love-you-vault/'}).catch(function(){})</script></body></html>

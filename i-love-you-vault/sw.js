@@ -1,0 +1,6 @@
+// Keeps I Love You Vault working offline. Always tries the newest copy first. Only covers /i-love-you-vault/
+const C='ily-vault-32bd88bb',L=["/i-love-you-vault/", "/i-love-you-vault/app.css", "/i-love-you-vault/map.js", "/i-love-you-vault/lang-es.js", "/i-love-you-vault/app.js", "/i-love-you-vault/manifest.json", "/i-love-you-vault/icon-192.png", "/i-love-you-vault/loving-me-on-light.png", "/i-love-you-vault/loving-me-on-dark.png", "/i-love-you-vault/living-on-light.png", "/i-love-you-vault/living-on-dark.png", "/poppins-latin-400-normal.woff2", "/poppins-latin-600-normal.woff2", "/lora-latin-700-normal.woff2"];
+self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(L)).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('ily-vault-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;
+  e.respondWith(fetch(e.request).catch(()=>caches.match(e.request,{ignoreSearch:true}).then(r=>r||(e.request.mode==='navigate'?caches.match('/i-love-you-vault/'):Response.error()))))});

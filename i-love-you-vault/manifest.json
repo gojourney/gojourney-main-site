@@ -1,0 +1,21 @@
+{
+ "name": "I Love You Vault",
+ "short_name": "I Love You",
+ "start_url": "/i-love-you-vault/",
+ "scope": "/i-love-you-vault/",
+ "display": "standalone",
+ "background_color": "#f6f2ea",
+ "theme_color": "#3a3a3f",
+ "icons": [
+  {
+   "src": "/i-love-you-vault/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "/i-love-you-vault/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}
