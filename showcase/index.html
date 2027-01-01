@@ -52,7 +52,153 @@ footer{background:var(--deep);color:#E4DCCB;font-size:15px}
 </main>
 <div id="view" hidden><header><button class="quiet" id="back">All apps</button><div><strong id="v-title"></strong><small id="v-maker"></small></div><button id="link">Copy link</button><p id="say" role="status"></p></header></div>
 
-<script type="application/json" id="apps">[{"slug": "family-recipes", "title": "Our Family Recipes", "maker": "Sample", "line": "Keep the recipe and the story behind it."}, {"slug": "cleaning-quote", "title": "Cleaning Quote", "maker": "Sample", "line": "Price a job in under a minute."}, {"slug": "job-applications", "title": "My Job Applications", "maker": "Sample", "line": "Know when to follow up."}]</script>
+<script type="application/json" id="apps">[{"slug": "family-recipe-app", "title": "Family Recipe App", "maker": "Melissa J. Hill", "line": "Keep favorite recipes from every generation, with photos of the cards."}, {"slug": "family-recipes", "title": "Our Family Recipes", "maker": "Sample", "line": "Keep the recipe and the story behind it."}, {"slug": "cleaning-quote", "title": "Cleaning Quote", "maker": "Sample", "line": "Price a job in under a minute."}, {"slug": "job-applications", "title": "My Job Applications", "maker": "Sample", "line": "Know when to follow up."}]</script>
+<script type="text/plain" id="app-family-recipe-app">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Family Recipe App</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:linear-gradient(160deg,#FBFBFC,#D5D8DC);color:#22252A;font:20px/1.5 Arial,sans-serif}
+header{padding:24px 20px;background:linear-gradient(165deg,#FFF,#B4B9BF 48%,#F1F2F4 74%,#C3C7CC);border-bottom:1px solid #7C8187;box-shadow:inset 0 2px 1px #fff,inset 0 -3px 4px rgba(60,65,72,.35),0 4px 10px rgba(0,0,0,.28);text-shadow:0 1px 0 rgba(255,255,255,.8)}
+h1{margin:0;font-size:32px;line-height:1.15}
+header p{margin:6px 0 0}
+main{max-width:680px;margin:auto;padding:20px}
+label{display:block;font-weight:bold;margin:16px 0 6px}
+input,textarea{width:100%;font:inherit;color:inherit;padding:12px;background:#fff;border:1px solid #7C8187;border-radius:12px;box-shadow:inset 0 2px 5px rgba(0,0,0,.22),0 1px 0 #fff}
+button{font:inherit;font-weight:bold;color:#22252A;min-height:56px;padding:10px 22px;cursor:pointer;border:1px solid #7C8187;border-radius:14px;background:linear-gradient(#FDFDFE,#B2B6BC);box-shadow:inset 0 2px 1px #fff,inset 0 -3px 3px rgba(60,65,72,.35),0 4px 7px rgba(0,0,0,.3)}
+button:active{transform:translateY(2px)}
+:focus-visible{outline:3px solid #1B4F8A;outline-offset:2px}
+.share{width:100%;margin-top:20px;font-size:24px}
+#msg{min-height:32px;margin:12px 0;font-weight:bold}
+h2{font-size:27px;margin:22px 0 10px}
+article{background:linear-gradient(#fff,#EFF0F2);border:1px solid #7C8187;border-radius:16px;padding:18px;margin-bottom:18px;box-shadow:inset 0 2px 0 #fff,0 4px 9px rgba(0,0,0,.22);overflow-wrap:anywhere}
+.live{display:inline-block;background:#1E6B38;color:#fff;font-size:16px;font-weight:bold;border-radius:99px;padding:2px 14px}
+h3{font-size:25px;line-height:1.2;margin:8px 0}
+h4{font-size:20px;margin:14px 0 2px}
+article p{margin:0;white-space:pre-line}
+article button{margin-top:16px}
+.photo{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:20px}
+[hidden]{display:none!important}
+img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid #7C8187;margin:12px 0}
+</style>
+</head>
+<body>
+<header><h1>Family Recipe App</h1><p>Our favorite recipes, from every generation.</p></header>
+<main>
+<form id="form" novalidate>
+<label for="name">Recipe Name</label><input id="name">
+<label for="ingredients">Ingredients</label><textarea id="ingredients" rows="4"></textarea>
+<label for="prep">Prep</label><textarea id="prep" rows="3"></textarea>
+<label for="mixing">Mixing</label><textarea id="mixing" rows="3"></textarea>
+<label for="cooking">Cooking/Baking Instructions</label><textarea id="cooking" rows="3"></textarea>
+<div class="photo"><button type="button" id="pick">Add a Photo</button><button type="button" id="unpick" hidden>Remove Photo</button></div>
+<input type="file" id="file" accept="image/*" aria-label="Recipe photo" hidden>
+<img id="preview" alt="Your recipe photo" hidden>
+<button class="share">Share</button>
+</form>
+<p id="msg" role="status"></p>
+<h2 id="count"></h2>
+<div id="list"></div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const parts = [['ingredients', 'Ingredients'], ['prep', 'Prep'], ['mixing', 'Mixing'], ['cooking', 'Cooking/Baking Instructions']];
+let recipes = JSON.parse(localStorage.getItem('familyRecipes') || 'null') || [{
+  name: 'Example: Sunday Biscuits',
+  ingredients: '2 cups self-rising flour\n1/2 cup cold butter\n3/4 cup milk',
+  prep: 'Heat the oven to 450°F. Grease a pan.',
+  mixing: 'Cut the butter into the flour. Stir in the milk until it just holds together.',
+  cooking: 'Shape the biscuits and bake 12 to 15 minutes, until golden.'
+}];
+let photo = '';
+function save() {
+  try { localStorage.setItem('familyRecipes', JSON.stringify(recipes)); return true; }
+  catch { return false; }
+}
+function setPhoto(data) {
+  photo = data;
+  $('preview').hidden = $('unpick').hidden = !data;
+  if (data) $('preview').src = data;
+  $('pick').textContent = data ? 'Change Photo' : 'Add a Photo';
+  $('file').value = '';
+}
+$('pick').onclick = () => $('file').click();
+$('unpick').onclick = () => setPhoto('');
+$('file').onchange = async () => {
+  const f = $('file').files[0];
+  if (!f) return;
+  $('msg').textContent = '';
+  try {
+    // Shrink the photo so many recipes fit on this device.
+    const pic = await createImageBitmap(f);
+    const scale = Math.min(1, 1000 / Math.max(pic.width, pic.height));
+    const c = document.createElement('canvas');
+    c.width = Math.round(pic.width * scale);
+    c.height = Math.round(pic.height * scale);
+    const draw = c.getContext('2d');
+    draw.fillStyle = '#fff';
+    draw.fillRect(0, 0, c.width, c.height);
+    draw.drawImage(pic, 0, 0, c.width, c.height);
+    setPhoto(c.toDataURL('image/jpeg', 0.65));
+  } catch {
+    $('file').value = '';
+    $('msg').textContent = "That photo didn't open. Try a JPG or PNG picture.";
+  }
+};
+function add(box, tag, text, cls) {
+  const e = document.createElement(tag);
+  e.textContent = text;
+  if (cls) e.className = cls;
+  box.append(e);
+  return e;
+}
+function show() {
+  $('count').textContent = 'Live recipes (' + recipes.length + ')';
+  $('list').textContent = recipes.length ? '' : 'No recipes yet. Share your first one above.';
+  recipes.forEach((r, i) => {
+    const card = document.createElement('article');
+    add(card, 'span', 'Live', 'live');
+    add(card, 'h3', r.name);
+    if (r.photo) { const pic = add(card, 'img', ''); pic.src = r.photo; pic.alt = 'Photo of ' + r.name; }
+    parts.forEach(([key, title]) => { if (r[key]) { add(card, 'h4', title); add(card, 'p', r[key]); } });
+    const del = add(card, 'button', 'Delete');
+    del.setAttribute('aria-label', 'Delete ' + r.name);
+    del.onclick = () => { recipes.splice(i, 1); save(); show(); $('msg').textContent = r.name + ' was deleted.'; };
+    $('list').append(card);
+  });
+}
+$('form').onsubmit = e => {
+  e.preventDefault();
+  const r = {name: $('name').value.trim()};
+  parts.forEach(([key]) => r[key] = $(key).value.trim());
+  if (photo) r.photo = photo;
+  const missing = !r.name ? 'name' : !r.ingredients && !photo ? 'ingredients' : '';
+  if (missing) {
+    $('msg').textContent = missing === 'name' ? 'Add the recipe name first.' : 'Add the ingredients or a photo first.';
+    $(missing).focus();
+    return;
+  }
+  recipes.unshift(r);
+  if (!save()) {
+    recipes.shift();
+    $('msg').textContent = 'This device is out of room. Delete an old recipe or leave the photo off.';
+    return;
+  }
+  show();
+  $('form').reset();
+  setPhoto('');
+  $('msg').textContent = r.name + ' is live.';
+  $('count').scrollIntoView({behavior: 'smooth'});
+};
+show();
+<\/script>
+</body>
+</html>
+</script>
 <script type="text/plain" id="app-family-recipes">
 <!DOCTYPE html>
 <html lang="en">
