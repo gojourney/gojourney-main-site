@@ -123,3 +123,13 @@ main.lyd a{color:var(--rust)}
 .bundle li span{display:block;margin-top:8px}
 .bundle li img{width:100%;max-width:120px;height:auto;margin:0 auto;display:block;border-radius:6px;border:1px solid #E4DCCB;box-shadow:0 4px 12px rgba(58,58,63,.18)}
 @media(max-width:760px){.bundle{grid-template-columns:1fr;padding:20px;gap:20px}.bundle li{font-size:13px}}
+
+.lyd-open{font-family:Lora,serif;font-style:italic;font-size:clamp(18px,2.4vw,22px);color:var(--deep);margin:36px 0 0}
+.lyd-open+.lyd-vault{margin-top:8px}
+.vault4{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:16px;margin:18px 0 0}
+.vault4>div{background:#fff;border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:12px;padding:16px 18px}
+.vault4 h3{font-family:Lora,serif;font-size:22px;margin:0}
+.vault4 p{margin:4px 0 10px;font-style:italic;color:var(--deep)}
+.vault4 ul{margin:0;padding-left:18px;font-size:15px;line-height:1.55;color:var(--tx2)}
+.vault4 li+li{margin-top:6px}
+.step-d b{display:block;margin-top:6px;color:var(--ink)}
