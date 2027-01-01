@@ -54,6 +54,7 @@ input[type=text],textarea{width:100%;font:inherit;padding:12px 14px;border:2px s
 textarea{resize:vertical;line-height:1.5}
 .f{margin-bottom:18px}
 fieldset{border:0;padding:0;margin:0}
+.next{margin:8px 0 14px;padding-left:22px}.next li{margin:6px 0}
 .colors{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .colors label{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px;border:2px solid var(--line);border-radius:99px;background:#fff;font-weight:400;cursor:pointer}
 .colors label:has(:checked){border-color:var(--deep);font-weight:600}
@@ -130,18 +131,20 @@ footer{background:var(--deep);color:#E4DCCB;font-size:15px}footer a{color:#fff}f
 <details><summary>The part that makes it work in this sandbox</summary><pre id="rules"></pre></details>
 <div class="row"><button class="go" id="copy-ask">Copy instructions</button><button class="alt" id="clear-brief">Clear my answers</button></div>
 <p class="say" id="ask-say" role="status"></p>
-<p class="hint">Paste them into whichever AI assistant you like. Leave out customer lists, passwords, and health or money details.</p>
+<h3 style="margin-top:22px">Then take them to your AI assistant</h3>
+<ol class="next"><li>Open any AI assistant you like, in another tab or app.</li><li>Paste your instructions there and send them.</li><li>Copy everything it writes back, and paste that in the box below.</li></ol>
+<p class="hint">Leave out customer lists, passwords, and health or money details.</p>
 </div>
 </div>
 </div></section>
 
 <section class="band coal" id="run"><div class="in">
 <h2>Paste the answer and run it</h2>
-<p>Copy everything your AI assistant wrote and paste it here. It's fine if some chat comes along with the code.</p>
+<p>This box is for what your AI assistant wrote back, not for your instructions. It's fine if some chat comes along with the code.</p>
 <div class="two">
 <div>
 <label for="paste">Your assistant's answer</label>
-<textarea id="paste" rows="8" spellcheck="false" autocapitalize="off"></textarea>
+<textarea id="paste" rows="8" spellcheck="false" autocapitalize="off" placeholder="Your assistant's answer goes here. It has the code in it."></textarea>
 <div class="row"><button class="go" id="run-it">Run my app</button><button class="alt" id="practice">Use a practice answer</button></div>
 <p class="say" id="run-say" role="status"></p>
 <div class="warn" id="warn" role="alert" hidden><h3 id="warn-t"></h3><p id="warn-p"></p><div class="row"><button class="alt" id="warn-copy"></button></div></div>
@@ -436,7 +439,14 @@ const $ = id => document.getElementById(id);
 const KEY = 'gj-sandbox-1';
 const blank = () => ({brief: {who: '', job: '', input: '', button: '', result: '', color: 'blue'}, paste: '', change: '', versions: [], at: -1, data: {}, ticks: {}, view: 'phone'});
 let st = blank();
-const take = s => { if (s && typeof s === 'object' && Array.isArray(s.versions)) st = {...blank(), ...s, brief: {...blank().brief, ...s.brief}}; };
+// True when a page has no parts at all, such as a request that was run by mistake.
+const hollow = code => !/<(?!(?:html|head|body|title|meta|link|br)\b)[a-z]/i.test(code);
+const take = s => {
+  if (!s || typeof s !== 'object' || !Array.isArray(s.versions)) return;
+  st = {...blank(), ...s, brief: {...blank().brief, ...s.brief}};
+  const real = st.versions.filter(v => typeof v === 'string' && !hollow(v));
+  if (real.length !== st.versions.length) { st.versions = real; st.at = real.length - 1; }
+};
 let canKeep = true;
 try { take(JSON.parse(localStorage.getItem(KEY))); } catch { canKeep = false; }
 const keep = () => {
@@ -577,14 +587,24 @@ const copy = async (text, say, done) => {
 $('copy-ask').onclick = () => {
   const gap = Object.keys(fields).find(k => !tidy(st.brief[k]));
   if (gap) { $('ask-say').textContent = `Almost there. Add ${fields[gap]} first.`; $('b-' + gap).focus(); return; }
-  copy(parts().map(p => p[0]).join('') + '\n\n' + RULES, $('ask-say'), 'Copied. Paste it into your AI assistant, then bring the answer back here.');
+  copy(parts().map(p => p[0]).join('') + '\n\n' + RULES, $('ask-say'), 'Copied. Now open your AI assistant, paste them there and send. Then bring its answer back here.');
 };
 $('clear-brief').onclick = () => { st.brief = blank().brief; drawBrief(); keep(); $('ask-say').textContent = 'Cleared.'; $('b-who').focus(); };
 
 /* ---------- reading an assistant's answer ---------- */
 const read = raw => {
-  const text = raw.replace(/\r\n?/g, '\n').trim();
-  if (!text) return {no: 'empty'};
+  const all = raw.replace(/\r\n?/g, '\n').trim();
+  if (!all) return {no: 'empty'};
+  // People paste their own request here before they've been to an assistant.
+  const request = /^(Here is my app\. Please change one thing|When I ran the app, it stopped with this message)/.test(all);
+  if (request && (all.match(/<!doctype html/gi) || []).length < 3) return {no: 'asked'};
+  const text = (request ? all.slice(all.search(/<\/html>\s*(?!,)(\n|$)/i) + 7) : all).replace(/<!doctype html>\s+(and end with|to)\s+<\/html>/gi, '');
+  const got = find(text);
+  if (got.code && hollow(got.code)) got.no = 'none';
+  if (got.no === 'none' && /How to send it back:|^Build a simple one-screen app for /m.test(all)) return {no: 'asked'};
+  return got.no ? {no: got.no} : got;
+};
+const find = text => {
   const blocks = [...text.matchAll(/```[ \t]*([\w+#-]*)[^\n]*\n([\s\S]*?)(?:\n[ \t]*```|$)/g)].map(m => ({lang: m[1].toLowerCase(), code: m[2]}));
   const isDoc = t => /<!doctype html|<html[\s>]/i.test(t);
   const whole = blocks.filter(b => isDoc(b.code)).pop();
@@ -611,6 +631,7 @@ const read = raw => {
 };
 const BACK = 'Send the whole app back as one complete HTML file, from <!DOCTYPE html> to </html>, in one code block. Use plain HTML, CSS and JavaScript, with no outside libraries, and no pop-up boxes.';
 const no = {
+  asked: ["That's your request, not the answer yet", "Paste it into an AI assistant and send it. Then copy everything it writes back, and paste that here.", '', 'Copy my request'],
   empty: ['There is nothing to run yet', "Paste your assistant's answer in the box first, or use the practice answer.", ''],
   cut: ['The answer looks cut short', "The end of the code is missing. Ask for it again, or check that you copied all of it.", 'Your last answer was cut short. ' + BACK + ' Keep it short enough to fit in one answer.'],
   kind: ['This code needs a different setup', "It's a real app, but not the kind this page can run. Ask your assistant to rewrite it.", 'Please rewrite that app so it runs in a plain web page. ' + BACK],
@@ -647,7 +668,7 @@ const add = (code, fresh) => {
   $('run-say').textContent = st.versions.length > 1 ? `Version ${st.at + 1} is running.` : 'Your app is running.';
   if (innerWidth <= 820) $('stage').scrollIntoView();
 };
-const bad = why => { warn(...no[why]); $('run-say').textContent = ''; };
+const bad = why => { const [t, p, ask, label] = no[why]; warn(t, p, why === 'asked' ? $('paste').value : ask, label); $('run-say').textContent = ''; };
 $('paste').oninput = e => { st.paste = e.target.value; keep(); };
 $('run-it').onclick = () => {
   const r = read($('paste').value);
