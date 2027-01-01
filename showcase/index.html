@@ -409,7 +409,9 @@ addEventListener('message', e => {
   const m = e.data;
   if (!open || e.source !== $('frame').contentWindow || !m || m.gj !== 'data' || !m.data || typeof m.data !== 'object') return;
   const d = JSON.stringify(Object.fromEntries(Object.entries(m.data).filter(([, v]) => typeof v === 'string')));
-  if (d.length < 1e6) try { localStorage.setItem(key(open), d); } catch {}
+  let ok = d.length < 4e6;
+  if (ok) try { localStorage.setItem(key(open), d); } catch { ok = false; }
+  if (!ok) $('say').textContent = "This browser is out of room, so your newest entries won't be here after you close the page.";
 });
 draw();
 }

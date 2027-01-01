@@ -717,8 +717,10 @@ addEventListener('message', e => {
   if (!mine && e.source !== $('s-frame').contentWindow) return;
   if (m.gj === 'data' && m.data && typeof m.data === 'object') {
     const d = Object.fromEntries(Object.entries(m.data).filter(([, v]) => typeof v === 'string'));
-    if (JSON.stringify(d).length > 1e6) return;
-    if (mine) { st.data = d; keep(); } else sampleData[sample.id] = d;
+    const fits = JSON.stringify(d).length < 4e6;
+    if (mine && fits) { st.data = d; keep(); }
+    else if (fits) sampleData[sample.id] = d;
+    if (mine && !(fits && canKeep)) $('run-say').textContent = "This browser is out of room, so your newest entries won't be here after you close the page.";
   }
   if (mine && m.gj === 'error' && $('warn').hidden) {
     const text = String(m.text).slice(0, 300);
