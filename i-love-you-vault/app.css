@@ -79,3 +79,5 @@ aside{border-left:4px solid #a8823f;padding:4px 0 4px 14px;margin:10px 0;font-si
 #alarm{background:var(--soft);border-color:var(--heart);position:sticky;top:8px;z-index:5}#alarm button{width:100%}
 #ccode{font:700 1.45rem/1.7 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em;text-align:center;user-select:all;overflow-wrap:anywhere;word-spacing:.3em}
 .stack>.btn{width:100%}button.wide:not(.pick){display:flex}#cpick{margin:14px 0}#hlock{margin:0 0 8px}
+
+.wides.first{grid-template-columns:minmax(0,1fr);margin-top:20px}#what{font-size:1.2rem;text-align:center;margin:0 0 18px}#gchips button[aria-pressed=true]{background:var(--btn);color:var(--on);border-color:var(--btn)}#letters .btn span+span{font-size:.9rem}#qrest{margin-top:16px}#qrest .btn{width:100%}#sreach{white-space:pre-line}#gto{margin-bottom:16px}

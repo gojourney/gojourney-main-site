@@ -40,7 +40,7 @@ faith:{label:'Faith sibling',head:'For my faith sibling',art:art('#3a3a3f',`<cir
 m:['I love you. I am thankful that we walk in faith together.','I love you. You are in my prayers today.','I love you. Your kindness strengthens my faith.','I love you. You are family to me, and you are never alone.','I love you. May you have peace today, and feel how much you are cared for.']}
 });
 const $=i=>document.getElementById(i),K='ily-v1';
-const fresh=()=>({names:{},me:'',at:{},own:{},log:[],big:ls.get('ily-big')==='1',drafts:{},letters:[],edrafts:{},eletters:[]});
+const fresh=()=>({names:{},me:'',at:{},own:{},log:[],big:ls.get('ily-big')==='1',drafts:{},letters:[],edrafts:{},eletters:[],ldrafts:{},lletters:[],lto:{}});
 const ls=Vault.ls; // one storage layer, so an optional passcode covers everything (vault.js)
 let S=fresh(),who='',view='home',editing=false,gid='',pid='';
 // Link within one "I love you", keeping the chosen person from the Book of Names.
@@ -65,11 +65,11 @@ function letter(){
   $('change').textContent=editing?_('Done'):_('Change the words');$('other').hidden=editing}
 function draw(focus){
   const p=P[who];
-  for(const v of ['cover','home','letter','send','aloud','done','god','gwrite','gdraw','gread','keep','about','lock','code','copy','book','person','yhome','ypage','yhelp','ysample','pay','map'])$('v-'+v).hidden=v!==view;
+  for(const v of ['cover','home','letter','send','aloud','done','god','gwrite','gdraw','gread','gquiet','gsend','keep','about','lock','code','copy','book','person','yhome','ypage','yhelp','ysample','pay','map'])$('v-'+v).hidden=v!==view;
   $('foot').hidden=['cover','home','about','lock'].includes(view);
   document.querySelector('.langs').hidden=!['cover','home','lock'].includes(view);
   $('back').hidden=['cover','home','done','lock'].includes(view);
-  if(view[0]==='g'){$('back').href=view==='god'?'#home':(view==='gwrite'||view==='gdraw')&&gid?`#${bx}-read-${gid}`:'#'+bx;drawGod()}
+  if(view[0]==='g'){$('back').href=view==='god'?'#home':(view==='gwrite'||view==='gdraw'||view==='gsend')&&gid?`#${bx}-read-${gid}`:'#'+bx;drawGod()}
   else if(view==='about')$('back').href='#home';
   else if(view==='lock')drawLock();
   else if(view==='code'){$('back').href='#home';drawCode()}
@@ -85,7 +85,7 @@ function draw(focus){
   else $('back').href=view==='letter'?(pid?'#book':'#home'):view==='aloud'&&who!=='self'?go('send'):go();
   if(view==='home'){$('tally').textContent=tally();$('hlock').hidden=!Vault.on()}
   if(view==='letter'){
-    $('forwho').textContent=pid?_('For ')+toName():p.head;$('mini').innerHTML=p.art;
+    $('tolove').href=who==='self'?'#love-to-self':pid?'#love-to-'+pid:'#love-write';$('forwho').textContent=pid?_('For ')+toName():p.head;$('mini').innerHTML=p.art;
     $('theirs').hidden=who==='self'||!!pid;drawPicks();$('their').value=S.names[who]||'';$('mine').value=S.me;
     $('next').textContent=who==='self'?_('Say it to myself'):_('Send it');$('next').href=go(who==='self'?'aloud':'send');letter()}
   if(view==='send'){
@@ -109,12 +109,18 @@ addEventListener('input',e=>{if(e.target.hasAttribute?.('aria-invalid'))flag(e.t
 // Claude unless the writer chooses it (device key ily-where = claude). Each letter has its own device key, apart by box:
 // "ily-letter:<box>:<id>" = {t,text,c}. c:1 means the Claude account holds the same words.
 const BOX={
+love:{name:'Love Letters',L:'lletters',D:'ldrafts',path:'/lists/love',start:'',
+  intro:'Your own private place to write to the people you love. Keep every letter here. Send or print one only when you are ready.',help:'',write:'Write a love letter',
+  quiet:'You put your love into words. Take a slow breath, and think of the person you wrote to.',
+  starts:['I love you because','I remember when','Thank you for','What I admire in you is','I never told you that','My wish for you is']},
 god:{name:'Letters to God',L:'letters',D:'drafts',path:'',start:'Dear God,\n\n',
   intro:'A quiet place to write. These letters are not sent to anyone.',help:'',write:'Write to God',
+  quiet:'You wrote down what you carry. Take a slow breath. You do not have to hold it all right now.',
   starts:['Thank you for','Today I feel','Please help me with','Please watch over','I am sorry for','I love you because']},
 enemy:{name:'Letters to Enemy',L:'eletters',D:'edrafts',path:'/lists/enemy',start:'',
   intro:'Say what you need to say. These letters are not sent to anyone. You do not have to forgive, or feel better, before you are ready.',
   help:'If someone is hurting you now, please tell a person you trust. If you are in danger, call 911.',write:'Write to an enemy',
+  quiet:'You said what hurts. Take a slow breath. Nothing more is asked of you today.',
   starts:['What you did was','It hurt me when','I am still angry about','What I needed was','I wish you knew','Today I am ready to']}};
 // kept: what the Claude account holds now. mode: wait, on (account answered) or off (no account here).
 for(const [k,b] of Object.entries(BOX))Object.assign(b,{k,kept:[],col:null,mode:'wait',chain:Promise.resolve()});
@@ -123,11 +129,17 @@ let bx='god',flash='',files={save:async({filename,data})=>{
   // On iPhone and iPad a saved copy goes through the share sheet, where "Save to Files" is.
   if(/\.json$/.test(filename)&&(/iPhone|iPad/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)){let f;try{f=new File([data],filename,{type:'application/json'});if(!navigator.canShare({files:[f]}))f=null}catch(e){f=null}
     if(f)try{return await navigator.share({files:[f]})}catch(e){if(e.name==='AbortError')throw {code:'declined'}}}
-  const a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type:/html$/.test(filename)?'text/html':/json$/.test(filename)?'application/json':'text/plain'}));a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}},from='#home';
+  const a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type:/html$/.test(filename)?'text/html':/json$/.test(filename)?'application/json':/png$/.test(filename)?'image/png':'text/plain'}));a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}},from='#home';
 const B=()=>BOX[bx],withClaude=()=>false;
 const key=(b,id)=>`ily-letter:${b.k}:${id}`,goneKey=id=>'ily-gone:'+id;
 const getL=(b,id)=>{try{const v=JSON.parse(ls.get(key(b,id)));return v&&typeof v.text==='string'?{...v,id}:null}catch(e){return null}};
-const putL=(b,{id,t,text,c,ink})=>ls.set(key(b,id),JSON.stringify({t,text,...(c?{c}:{}),...(ink?{ink}:{})}));
+const putL=(b,{id,t,text,c,ink,to,pid})=>ls.set(key(b,id),JSON.stringify({t,text,...(c?{c}:{}),...(ink?{ink}:{}),...(to?{to}:{}),...(pid?{pid}:{})}));
+// Love Letters carry who they are for: {to:name, pid:id in the Book of Names, or "self"}. Other letters have neither.
+const NOTO={to:'',pid:''},rcpt=()=>S.lto[gid||'new']||(gid&&find(B(),gid))||NOTO;
+const toWhom=r=>r.pid==='self'?_('Myself'):(r.to||'').trim(),forWhom=r=>r.pid==='self'?_('For myself'):toWhom(r)?_('For {0}',toWhom(r)):_('A love letter');
+const greet=r=>r.pid==='self'?_('Dear me,')+'\n\n':(r.to||'').trim()?_('Dear {0},',r.to.trim())+'\n\n':'';
+// The name decides who it is for; the saved id only tells apart two people with the same name.
+const reachOf=r=>{const p=r.pid&&r.pid!=='self'?getP(r.pid):null;if(p&&p.name===r.to)return p;const m=r.to?people().filter(q=>q.name===r.to):[];return m.length===1?m[0]:null};
 const allOf=b=>{const p=key(b,'');return ls.keys().filter(k=>k.startsWith(p)).map(k=>getL(b,k.slice(p.length))).filter(Boolean).sort((a,z)=>z.t-a.t)};
 // Account letters this device could not store are still shown, so nothing seems lost.
 const stray=b=>b.kept.filter(k=>!getL(b,k.id)&&!ls.get(goneKey(k.id)));
@@ -139,11 +151,12 @@ const place=()=>withClaude()?_("Kept on {0} and saved with your Claude account."
 
 function drawList(){const L=all();
   $('letters').replaceChildren(...L.map(l=>{const a=document.createElement('a'),s=document.createElement('span');a.className='btn';a.href=`#${bx}-read-${l.id}`;
-    const x=(bx==='god'?l.text.replace(/^\s*(dear god|querido dios)[,.:]?\s*/i,''):l.text).trim()||l.text.trim();s.textContent=l.ink?_('Written by hand'):x.length>70?x.slice(0,70)+'…':x;a.append(day(l.t),s);return a}));
+    const x=(bx==='love'?l.text.startsWith(greet(l).trim())?l.text.slice(greet(l).trim().length):l.text:bx==='god'?l.text.replace(/^\s*(dear god|querido dios)[,.:]?\s*/i,''):l.text).trim()||l.text.trim();s.textContent=l.ink?_('Written by hand'):x.length>70?x.slice(0,70)+'…':x;a.append(bx==='love'?forWhom(l):day(l.t),s);if(bx==='love')a.append(mk('span','',day(l.t)));return a}));
   $('ghead').textContent=L.length?_('Your letters'):_('Your letters will be kept here.');$('gplace').textContent=place()}
 function drawRead(){const l=find(B(),gid);
-  $('gdate').textContent=l?day(l.t):_('This letter is not here.');
-  const ink=l?.ink;$('gink').hidden=!ink;$('gink').innerHTML=ink?inkSvg(ink):'';$('gcopy').hidden=!!ink;$('gprint').hidden=!ink||!files;$('gbody').hidden=!l||!!ink;$('gbody').textContent=l?l.text:'';$('gacts').hidden=!l;$('gedit').href=`#${bx}-${ink?'draw':'write'}-${gid}`}
+  const lv=bx==='love'&&!!l;$('gdate').textContent=lv?forWhom(l):l?day(l.t):_('This letter is not here.');$('gwhen').textContent=lv?day(l.t):'';
+  $('gsend').hidden=!lv;$('gsend').href=`#love-send-${gid}`;$('gbook').hidden=!lv||!l.to||l.pid==='self'||people().some(p=>p.name===l.to);$('gbook').textContent=lv?_('Add {0} to my Book of Names',l.to):'';
+  const ink=l?.ink;$('gink').hidden=!ink;$('gink').innerHTML=ink?inkSvg(ink):'';$('gcopy').hidden=!!ink;$('gprint').hidden=!l||!(ink||lv)||!files;$('gbody').hidden=!l||!!ink;$('gbody').textContent=l?l.text:'';$('gacts').hidden=!l;$('gedit').href=`#${bx}-${ink?'draw':'write'}-${gid}`}
 function drawOld(){const n=withClaude()?0:left();
   $('homeold').hidden=!n;$('homeoldn').textContent=_("{0} still saved with Claude from before.",n===1?_('1 letter is'):n+_(' letters are'));
   $('kold').hidden=!n;$('koldn').textContent=_("{0} still saved with Claude",many(n));
@@ -157,9 +170,41 @@ function drawGod(){const b=B();
   if(view==='god'){$('gname').textContent=_(b.name);$('gintro').textContent=_(b.intro);$('ghelp').textContent=_(b.help);$('gnew').href=`#${bx}-write`;drawList()}
   if(view==='gread'){$('gsure').hidden=true;$('grnote').textContent='';drawRead()}
   if(view==='gdraw')drawPad();
-  if(view==='gwrite'){$('gpen').href=`#${bx}-draw`;$('gpen').hidden=!!gid;$('gwhead').textContent=gid?_('Change your letter'):_(b.write);$('gwnote').textContent='';$('gtext').setAttribute('aria-label',_(b.write));
+  if(view==='gwrite'||view==='gdraw'){$('gto').hidden=bx!=='love';if(bx==='love'){$(view==='gwrite'?'gtext':'pad').before($('gto'));drawTo()}}
+  if(view==='gquiet'){$('qnote').textContent=flash;flash='';$('qtext').textContent=_(b.quiet);$('qask').hidden=false;$('qrest').hidden=true;$('qend').href=$('qskip').href='#'+bx}
+  if(view==='gsend')drawSend();
+  if(view==='gwrite'){$('gpen').href=`#${bx}-draw`;$('gpen').hidden=!!gid;$('gwhead').textContent=gid?_('Change your letter'):_(b.write);$('gwnote').textContent=late;late='';$('gtext').setAttribute('aria-label',_(b.write));
     $('starts').innerHTML=b.starts.map(t=>`<button type="button">${_(t)}…</button>`).join('');
-    $('gtext').value=S[b.D][gid||'new']??(gid?find(b,gid)?.text:_(b.start))??_(b.start)}}
+    $('gtext').value=S[b.D][gid||'new']??(gid?find(b,gid)?.text:bx==='love'?greet(rcpt()):_(b.start))??_(b.start)}}
+// Love Letters: who it is for.
+function drawTo(){const r=rcpt(),chip=(name,v)=>{const e=mk('button','',name),on=v.pid?r.pid===v.pid:false;e.type='button';e.setAttribute('aria-pressed',on);e.onclick=()=>{setTo(v);drawTo();[...$('gchips').children].find(x=>x.getAttribute('aria-pressed')==='true')?.focus()};return e};
+  $('gchips').replaceChildren(...people().map(p=>chip(p.name,{to:p.name,pid:p.id})),chip(_('Myself'),{to:'',pid:'self'}));$('g-to').value=r.pid==='self'?'':r.to||''}
+function setTo(v){const was=greet(rcpt()).trim(),now=greet(v),t=$('gtext'),k=gid||'new';S.lto[k]={to:v.to,pid:v.pid};
+  if(view==='gwrite'){if(!t.value.trim()||t.value.trim()===was)t.value=now;else if(was&&t.value.startsWith(was))t.value=now+t.value.slice(was.length).trimStart();S.ldrafts[k]=t.value}
+  save()}
+$('g-to').oninput=e=>{setTo({to:e.target.value,pid:''});for(const x of $('gchips').children)x.setAttribute('aria-pressed','false')};
+const begun=()=>{const t=(S.ldrafts.new||'').trim();return (!!t&&t!==greet(S.lto.new||NOTO).trim())||ls.get('ily-pad:love:new')!==null};
+// Starts a letter to one person, unless another new letter is still unfinished.
+function startTo(id){const p=id==='self'?{id,name:''}:getP(id);if(!p)return;const r=S.lto.new||NOTO;
+  if(begun()){if(r.pid!==p.id)late=_('You have a letter you did not finish. Keep it or clear it first, then start the next one.');return}
+  S.lto.new={to:p.name,pid:p.id};delete S.ldrafts.new;save()}
+let late='';
+const wroteTo=id=>{const k=id||'new';if(k!=='new'||!begun())delete S.lto[k];save()};
+// Love Letters: sending is always the writer's own tap. A long letter does not fit in a text or email link, so it is pasted.
+function drawSend(){const l=find(B(),gid);if(!l){location.hash='love';return}const ink=!!l.ink,w=reachOf(l),tel=(w?.phone||'').replace(/[^+\d]/g,''),mail=(w?.email||'').trim(),e=encodeURIComponent(l.text),fits=!ink&&e.length<1800;
+  let can=false;try{can=!!navigator.share&&(ink?navigator.canShare({files:[new File(['x'],'x.png',{type:'image/png'})]}):navigator.canShare({text:l.text}))}catch(x){}
+  $('sfor').textContent=forWhom(l);$('sshare').hidden=!can;$('scopy').hidden=ink;$('scopy').classList.toggle('main',!can);$('spic').hidden=!ink||!files;$('spic').classList.toggle('main',!can);$('sprint').hidden=!files;
+  $('slinks').hidden=ink;$('show').textContent=ink?_('After you save the picture, add it to a text or an email.'):fits?_('After you copy, open your messages, hold your finger on the writing box, and tap Paste.'):_('This letter is long. Copy it first, then tap Text it or Email it and paste it in.');
+  $('ssms').href='sms:'+tel+(fits?'?&body='+e:'');$('smail').href='mailto:'+encodeURIComponent(mail).replace('%40','@')+'?subject='+encodeURIComponent(_('A letter for you'))+(fits?'&body='+e:'');
+  $('sreach').textContent=[w?.phone,mail].filter(Boolean).join('\n');$('sreach').hidden=!$('sreach').textContent;$('snote').textContent=''}
+const inkPic=k=>new Promise((ok,no)=>{const z=k.h>4000?1:2,i=new Image(),u=URL.createObjectURL(new Blob([inkSvg(k).replace('<svg ',`<svg xmlns="${NS}" width="720" height="${+k.h}" `)],{type:'image/svg+xml'}));
+  i.onload=()=>{const c=document.createElement('canvas');c.width=720*z;c.height=k.h*z;const g=c.getContext('2d');g.fillStyle='#fbf9f5';g.fillRect(0,0,c.width,c.height);g.drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):no(),'image/png')};i.onerror=no;i.src=u});
+$('sshare').onclick=async()=>{const l=find(B(),gid);if(!l)return;try{if(l.ink)await navigator.share({files:[new File([await inkPic(l.ink)],'love-letter.png',{type:'image/png'})]});else await navigator.share({text:l.text});$('snote').textContent=_('Your letter was handed over to send.')}catch(e){if(e?.name!=='AbortError')$('snote').textContent=_('Sharing did not work here. Please use one of the other buttons.')}};
+$('spic').onclick=async()=>{const l=find(B(),gid);if(!l?.ink)return;try{await files.save({filename:'love-letter.png',data:await inkPic(l.ink)});$('snote').textContent=_('Look for {0} in your downloads.','love-letter.png')}catch(e){$('snote').textContent=_('The picture was not saved. You can try again, or print the letter.')}};
+$('scopy').onclick=async()=>{const l=find(B(),gid);$('snote').textContent=l&&await copyText(l.text)?_('Copied. Now paste it where you want to send it.'):_('Copy did not work. Please try again.')};
+$('sprint').onclick=()=>printL('snote');
+$('gbook').onclick=()=>{const l=find(B(),gid);if(l){S.pd={id:'',name:l.to};save();location.hash='book-edit'}};
+$('qgo').onclick=()=>{$('qask').hidden=true;$('qrest').hidden=false;$('qbreath').focus()};
 const refresh=()=>{if(Vault.locked())return;drawOld();if(view==='copy')drawSave();if(view==='god')drawList();if(view==='gread')drawRead();if(view==='keep'&&$('ksure').hidden)drawKeep()};
 
 // Sends letters to the Claude account. Runs only while the writer has chosen Claude.
@@ -179,8 +224,9 @@ async function removeFromClaude(){let bad=0;
   return !bad}
 async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){
   const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;top:0;opacity:0';document.body.append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(x){}a.remove();return ok}}
-const everything=()=>EVERY.map(b=>[b,show(b)]).filter(([,L])=>L.length).map(([b,L])=>_(b.name)+'\n\n'+L.map(l=>day(l.t)+'\n\n'+(l.ink?_('Written by hand. Open the app to see it or print it.'):l.text)).join('\n\n----------\n\n')).join('\n\n==========\n\n');
+const everything=()=>EVERY.map(b=>[b,show(b)]).filter(([,L])=>L.length).map(([b,L])=>_(b.name)+'\n\n'+L.map(l=>(b.k==='love'?forWhom(l)+', ':'')+day(l.t)+'\n\n'+(l.ink?_('Written by hand. Open the app to see it or print it.'):l.text)).join('\n\n----------\n\n')).join('\n\n==========\n\n');
 
+$('love').firstElementChild.insertAdjacentHTML('afterbegin',`<svg viewBox="0 0 120 78" aria-hidden="true"><rect width="120" height="78" fill="#1f6f6b"/><path d="M36 10h48v58H36z" fill="#fbf9f5"/><path d="M44 42h32M44 50h32M44 58h20" stroke="#c9a66b" stroke-width="3" stroke-linecap="round"/><path transform="translate(60 26) scale(1.1)" fill="#b5673c" d="M0 9C-7 4-10 0-10-4c0-4 3-6 5-6 3 0 4 2 5 4 1-2 2-4 5-4 2 0 5 2 5 6 0 4-3 8-10 13z"/><path d="M104 22L82 56l-3 9 8-5 22-34z" fill="#dfa53a"/><path d="M82 56l-3 9 8-5z" fill="#3a3a3f"/></svg>`);
 $('god').firstElementChild.insertAdjacentHTML('afterbegin',`<svg viewBox="0 0 120 78" aria-hidden="true"><rect width="120" height="78" fill="#c9a66b"/><circle cx="60" cy="40" r="35" fill="#dcc48f"/><circle cx="60" cy="40" r="23" fill="#f6f2ea"/><path d="M0 60q30-12 60-4t60-2v24H0z" fill="#3a3a3f"/><path d="M28 32h64v38H28z" fill="#fbf9f5"/><path d="M28 70l25-21h14l25 21z" fill="#e9dcc0"/><path d="M28 32l32 25 32-25z" fill="#f6f2ea" stroke="#3a3a3f" stroke-width="1.500"/><path transform="translate(60 55) scale(.9)" fill="#b5673c" d="M0 9C-7 4-10 0-10-4c0-4 3-6 5-6 3 0 4 2 5 4 1-2 2-4 5-4 2 0 5 2 5 6 0 4-3 8-10 13z"/></svg>`);
 $('enemy').firstElementChild.insertAdjacentHTML('afterbegin',`<svg viewBox="0 0 120 78" aria-hidden="true"><rect width="120" height="78" fill="#1f6f6c"/><circle cx="92" cy="20" r="13" fill="#e0a53a"/><path d="M28 32a11 11 0 0 1 3-21 16 16 0 0 1 30-2 12 12 0 0 1 21 7 8.500 8.500 0 0 1 1 16z" fill="#bfe0dc"/><path d="M34 37l-4 8M100 38l-4 8M20 42l-4 8" stroke="#bfe0dc" stroke-width="3" stroke-linecap="round"/><path d="M0 66q30-9 60-3t60-2v17H0z" fill="#3a3a3f"/><path d="M33 37h54v34H33z" fill="#fbf9f5"/><path d="M33 71l22-19h10l22 19z" fill="#e9dcc0"/><path d="M33 37l27 21 27-21z" fill="#f6f2ea" stroke="#3a3a3f" stroke-width="1.500"/><circle cx="60" cy="57" r="7" fill="#b5673c"/></svg>`);
 for(const k of Object.keys(BOX))$(k).onclick=()=>{location.hash=k};
@@ -210,26 +256,28 @@ $('pundo').onclick=()=>{pad.s.pop();showPad();putPad();if($('pundo').disabled)$(
 $('pmore').onclick=()=>{pad.h=Math.min(9000,pad.h+560);showPad();putPad()};
 $('pclear').onclick=()=>{$('pcsure').hidden=false;$('pcno').focus()};$('pcno').onclick=()=>{$('pcsure').hidden=true;$('pclear').focus()};
 $('pcyes').onclick=()=>{pad={h:900,s:[]};$('pcsure').hidden=true;showPad();putPad();$('gdhead').focus()};
+const toNow=()=>{if(bx!=='love')return {};const r=rcpt();return {to:(r.to||'').trim(),pid:r.pid}};
 $('gdkeep').onclick=async()=>{if(!pad.s.length){$('gdnote').textContent=_('Write a few words first.');return}
   const b=B(),old=gid?find(b,gid):null;
-  const nid=old?gid:newId();$('gdkeep').disabled=true;const ok=putL(b,{id:nid,t:old?old.t:Date.now(),text:'',ink:pad})&&await sure();$('gdkeep').disabled=false;
+  const nid=old?gid:newId();$('gdkeep').disabled=true;const ok=putL(b,{id:nid,t:old?old.t:Date.now(),text:'',ink:pad,...toNow()})&&await sure();$('gdkeep').disabled=false;
   if(!ok){if(!old)ls.del(key(b,nid));$('gdnote').textContent=padNote();return}
-  ls.del(padKey());flash=_('Your letter is kept in {0},',_(b.name))+_(' on {0}.',here());location.hash=bx};
-$('gprint').onclick=()=>{const l=find(B(),gid);if(l?.ink)savePaper(_(B().name),`<section><h1>${esc(day(l.t))}</h1>${inkSvg(l.ink)}</section>`,'grnote')};
+  ls.del(padKey());if(bx==='love')wroteTo(old?gid:'');flash=_('Your letter is kept in {0},',_(b.name))+_(' on {0}.',here());location.hash=`${bx}-quiet-${nid}`};
+const printL=note=>{const l=find(B(),gid),lv=bx==='love';if(l&&(l.ink||lv))savePaper(_(B().name),`<section><h1>${esc(lv?forWhom(l):day(l.t))}</h1>${lv?`<p>${esc(day(l.t))}</p>`:''}${l.ink?inkSvg(l.ink):`<p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(l.text)}</p>`}</section>`,note)};
+$('gprint').onclick=()=>printL('grnote');
 $('gtext').oninput=e=>{$('gwnote').textContent='';S[B().D][gid||'new']=e.target.value;save()};
 $('starts').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=$('gtext');
   t.value=t.value+(t.value&&!/\s$/.test(t.value)?'\n\n':'')+b.textContent.replace('…',' ');t.oninput({target:t});t.focus();t.setSelectionRange(t.value.length,t.value.length)};
 $('gkeep').onclick=async()=>{const k=bx,b=B(),id=gid,text=$('gtext').value.trim();
-  if(!text||text===_(b.start).trim()){$('gwnote').textContent=_('Write a few words first.');flag($('gtext'),'gwnote');$('gtext').focus();return}
-  const old=id?find(b,id):null,l={id:old?id:newId(),t:old?old.t:Date.now(),text};
+  if(!text||text===_(b.start).trim()||(k==='love'&&text===greet(rcpt()).trim())){$('gwnote').textContent=_('Write a few words first.');flag($('gtext'),'gwnote');$('gtext').focus();return}
+  const old=id?find(b,id):null,l={id:old?id:newId(),t:old?old.t:Date.now(),text,...toNow()};
   $('gkeep').disabled=true;const ok=putL(b,l)&&await sure();$('gkeep').disabled=false;
   if(!ok){if(!old)ls.del(key(b,l.id));$('gwnote').textContent=_("Your letter is not kept yet. {0} is not letting this app keep letters. Please copy your words into your own notes.",Here());return}
   if(/Chrome/.test(navigator.userAgent))try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}
-  delete S[b.D][id||'new'];save();let extra=_(" on {0}.",here());
+  delete S[b.D][id||'new'];if(k==='love')wroteTo(old?id:'');save();let extra=_(" on {0}.",here());
   if(withClaude()){$('gkeep').disabled=true;await Promise.race([push(b),new Promise(r=>setTimeout(r,6000))]);$('gkeep').disabled=false;
     extra=getL(b,l.id)?.c?_(" on {0} and with Claude.",here()):_(" on {0}. It could not be saved with Claude yet.",here())}
   flash=_("Your letter is kept in {0},",_(b.name))+extra;
-  if(view==='gwrite'&&bx===k)location.hash=k};
+  if(view==='gwrite'&&bx===k)location.hash=`${k}-quiet-${l.id}`};
 $('gcopy').onclick=async()=>{const l=find(B(),gid);$('grnote').textContent=l&&await copyText(l.text)?_('Copied. You can paste it wherever you keep private things.'):_('Copy did not work. Hold your finger on your letter, then tap Copy.')};
 $('gdel').onclick=()=>{$('gsure').hidden=false;$('gno').focus()};
 $('gno').onclick=()=>{$('gsure').hidden=true;$('gdel').focus()};
@@ -238,7 +286,7 @@ $('gyes').onclick=async()=>{const k=bx,b=B(),id=gid,l=getL(b,id);$('gyes').disab
   $('gyes').disabled=false;
   if(!ok){$('grnote').textContent=_('It could not be deleted right now. Please try again.');return}
   if(l?.c||withClaude())ls.set(goneKey(id),'1');
-  ls.del(key(b,id));ls.del(`ily-pad:${k}:${id}`);delete S[b.D][id];save();flash=_('The letter was deleted.');location.hash=k};
+  ls.del(key(b,id));ls.del(`ily-pad:${k}:${id}`);delete S[b.D][id];delete S.lto[id];save();flash=_('The letter was deleted.');location.hash=k};
 
 const seeNote=()=>$('knote2').scrollIntoView({block:'center'});
 $('kcopy').onclick=async()=>{const t=everything();$('knote').textContent=!t?_('You have no letters yet.'):await copyText(t)?_('All your letters are copied. Paste them into your own notes or a document.'):_('Copy did not work. You can open each letter and copy it there.')};
@@ -416,7 +464,7 @@ function route(focus){endEdit();
   else if(w==='thought'||w==='map'){who='';view=w==='map'?'map':'pay'}
   else if(w==='glory'){who='';gp=Object.hasOwn(G,v||'')?v:'';view=gp?'ypage':v==='help'?'yhelp':v==='sample'?'ysample':'yhome'}
   else if(w==='keep'){if(view!=='keep')from=view==='god'?'#'+bx:'#home';who='';view='keep'}
-  else if(Object.hasOwn(BOX,w)){bx=w;who='';gid=id||'';view=v==='write'?'gwrite':v==='draw'?'gdraw':v==='read'&&gid?'gread':'god';$('gnote').textContent=flash;flash=''}
+  else if(Object.hasOwn(BOX,w)){bx=w;who='';gid=id||'';if(w==='love'&&v==='to'){startTo(gid);location.replace('#love-write');return}view=v==='quiet'&&gid?'gquiet':w==='love'&&v==='send'&&gid?'gsend':v==='write'?'gwrite':v==='draw'?'gdraw':v==='read'&&gid?'gread':'god';if(view!=='gquiet'){$('gnote').textContent=flash;flash=''}}
   else if(w==='book'){who='';view=v==='edit'?'person':'book';gid=id||'';$('bnote').textContent=flash;flash=''}
   else if(Object.hasOwn(P,w)){const q=id?getP(id):null;pid=q?id:'';who=q?q.rel:w;view=['send','aloud','done'].includes(v)?v:'letter'}else{who='';view='home'}
   draw(focus)}
@@ -505,8 +553,8 @@ Vault.onfail=()=>alarm(true);Vault.onsaved=()=>alarm(false);$('alarmb').onclick=
 // Takes every private word off the page and out of memory.
 function wipe(){S=fresh();lastT=null;pid=gid=gp=who=flash='';editing=false;Y={};pad={h:900,s:[]};live=null;want=null;newPass='';found=null;byCode=false;
   for(const e of document.querySelectorAll('main input,main textarea,main select'))if(e.type==='checkbox')e.checked=false;else if(e.type==='file')e.value='';else{e.value='';e.defaultValue=''}
-  for(const i of ['words','final','loud','forwho','letters','gbody','gdate','gink','pad','blist','bnote','gnote','phead','picklist','addname','ychips','yrows','yfields','mythought','rphonet','rmailt','call','tally','count','ccode'])$(i).replaceChildren();
-  for(const i of ['sms','mail','call','msend'])$(i).removeAttribute('href');$('mcopy').onclick=null}
+  for(const i of ['words','final','loud','forwho','letters','gbody','gdate','gwhen','gbook','gchips','sfor','sreach','qnote','gink','pad','blist','bnote','gnote','phead','picklist','addname','ychips','yrows','yfields','mythought','rphonet','rmailt','call','tally','count','ccode'])$(i).replaceChildren();
+  late='';for(const i of ['sms','mail','call','msend','ssms','smail'])$(i).removeAttribute('href');$('mcopy').onclick=null}
 let lwhy='';
 const toCover=()=>{try{if(location.hash)history.replaceState(null,'','#')}catch(e){location.hash=''}route(true)};
 async function lockNow(why){if(!Vault.on()||Vault.locked())return;$('v-'+view).hidden=true;
@@ -594,10 +642,11 @@ $('oform').onsubmit=async e=>{e.preventDefault();const w=$('o-word').value;if(!w
 const obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{},json=t=>{try{return JSON.parse(t)}catch(e){return null}},words=(v,n=500000)=>typeof v==='string'?v.slice(0,n):'';
 const okId=i=>/^[a-z0-9]{1,40}$/.test(i||''),when=t=>Number.isFinite(t)&&t>0&&t<8e15?t:Date.now();
 const okInk=k=>{k=obj(k);return Number.isFinite(k.h)&&k.h>=100&&k.h<=9000&&Array.isArray(k.s)&&k.s.length&&k.s.every(a=>Array.isArray(a)&&a.length>2&&a.length%2&&a.every(Number.isFinite))?{h:k.h,s:k.s}:null};
+const toOk=v=>{const to=words(v.to,80).trim(),p=v.pid;return {...(to?{to}:{}),...(p==='self'||(to&&typeof p==='string'&&okId(p))?{pid:p}:{})}};
 function plan(data){const puts=new Map(),n={letters:0,names:0,glory:0,more:0,bad:0},has=k=>puts.has(k)||ls.get(k)!==null,put=(k,v)=>puts.set(k,JSON.stringify(v));
-  const mine=Object.fromEntries(EVERY.map(b=>[b.k,allOf(b)])),book=people(),same=(a,b)=>a.text===b.text&&JSON.stringify(a.ink||0)===JSON.stringify(b.ink||0);
+  const mine=Object.fromEntries(EVERY.map(b=>[b.k,allOf(b)])),book=people(),same=(a,b)=>a.text===b.text&&(a.to||'')===(b.to||'')&&(a.pid==='self')===(b.pid==='self')&&JSON.stringify(a.ink||0)===JSON.stringify(b.ink||0);
   for(const [k0,t] of Object.entries(obj(data))){const [kind,a,b,x]=k0.replace(/^ily(prev)?-/,'').split(':'),v=obj(json(t));
-    if(kind==='letter'&&Object.hasOwn(BOX,a)&&okId(b)&&x===undefined){const ink=v.ink?okInk(v.ink):null,l={t:when(v.t),text:words(v.text),...(ink?{ink}:{})};
+    if(kind==='letter'&&Object.hasOwn(BOX,a)&&okId(b)&&x===undefined){const ink=v.ink?okInk(v.ink):null,l={t:when(v.t),text:words(v.text),...(ink?{ink}:{}),...(a==='love'?toOk(v):{})};
       if((v.ink&&!ink)||(!ink&&!l.text.trim())){n.bad++;continue}
       if(mine[a].some(m=>m.t===l.t&&same(m,l)))continue;
       const id=has(key(BOX[a],b))?newId():b;put(key(BOX[a],id),l);mine[a].push(l);n.letters++}
@@ -618,7 +667,7 @@ function plan(data){const puts=new Map(),n={letters:0,names:0,glory:0,more:0,bad
       for(const w of Object.keys(P)){const nm=words(obj(v.names)[w],200);if(nm&&!q.names[w]){q.names[w]=nm;hit=true}
         const own=obj(v.own)[w],add=(Array.isArray(own)?own:[]).map(t=>words(t)).filter(t=>t.trim()&&!(q.own[w]||[]).includes(t));
         if(add.length){if(!q.own[w]?.length&&Number.isInteger(obj(v.at)[w])&&v.at[w]>=0)q.at[w]=v.at[w];q.own[w]=[...(q.own[w]||[]),...add];hit=true}}
-      for(const D of ['drafts','edrafts'])for(const [id,t] of Object.entries(obj(v[D])))if((id==='new'||okId(id))&&words(t).trim()&&!(q[D][id]||'').trim()){q[D][id]=words(t);hit=true}
+      for(const D of ['drafts','edrafts','ldrafts'])for(const [id,t] of Object.entries(obj(v[D])))if((id==='new'||okId(id))&&words(t).trim()&&!(q[D][id]||'').trim()){q[D][id]=words(t);if(D==='ldrafts')q.lto[id]={to:'',pid:'',...toOk(obj(obj(v.lto)[id]))};hit=true}
       const seenLog=new Set(q.log.map(l=>l.t+l.who));for(const l of (Array.isArray(v.log)?v.log:[]).slice(-5000)){const o=obj(l);if(Object.hasOwn(P,o.who)&&Number.isFinite(o.t)&&!seenLog.has(o.t+o.who)){q.log.push({who:o.who,t:o.t,...(okId(o.pid)?{pid:o.pid}:{})});hit=true}}
       if(hit){q.log.sort((a,z)=>a.t-z.t);put(K,q);n.more++}}}
   return {puts,n}}

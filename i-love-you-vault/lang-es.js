@@ -256,3 +256,30 @@ Object.assign(window.WORDS.es.words,{
 "Your copy is loaded.":"Su copia está cargada.","Everything in this copy is already here.":"Todo lo de esta copia ya está aquí.",
 "Preview. Please use made-up words here. What you write stays in this preview and does not reach your live app.":"Vista previa. Use palabras inventadas aquí. Lo que escriba se queda en esta vista previa y no llega a su aplicación en línea."
 });
+
+// Love Letters, the quiet moment and the new opening words
+Object.assign(window.WORDS.es.words,{
+"I Love You Vault is a wellness app: your own private place to write love letters to the people you love.":"I Love You Vault es una aplicación de bienestar: su propio lugar privado para escribir cartas de amor a las personas que ama.",
+"Free during the Revolution. Every part of the app is included. Answer one question to open it. No card needed.":"Gratis durante la Revolución. Incluye todas las partes de la aplicación. Responda una pregunta para abrirla. No necesita tarjeta.",
+"Love Letters":"Cartas de amor","Write to someone you love. Keep every letter here.":"Escriba a alguien que ama. Guarde aquí cada carta.",
+"Love Letters<small>Write to someone you love. Keep every letter here.</small>":"Cartas de amor<small>Escriba a alguien que ama. Guarde aquí cada carta.</small>",
+"Or send a quick “I love you”":"O envíe un “te amo” rápido",
+"Your own private place to write to the people you love. Keep every letter here. Send or print one only when you are ready.":"Su propio lugar privado para escribir a las personas que ama. Guarde aquí cada carta. Envíe o imprima una solo cuando esté listo o lista.",
+"Write a love letter":"Escribir una carta de amor","Write a love letter instead":"Mejor escribir una carta de amor",
+"I love you because":"Te amo porque","I remember when":"Recuerdo cuando","Thank you for":"Gracias por","What I admire in you is":"Lo que admiro de ti es","I never told you that":"Nunca te dije que","My wish for you is":"Mi deseo para ti es",
+"Who is it for?":"¿Para quién es?","Or write their name":"O escriba su nombre","For {0}":"Para {0}","A love letter":"Una carta de amor","For myself":"Para mí","Dear me,":"Para mí:","Dear {0},":"Para {0}:",
+"You have a letter you did not finish. Keep it or clear it first, then start the next one.":"Tiene una carta sin terminar. Guárdela o bórrela primero y luego empiece la siguiente.",
+"Your letter is kept":"Su carta está guardada","Would you like a quiet moment before you go on?":"¿Quiere un momento de calma antes de seguir?","Take a quiet moment":"Tomar un momento de calma","Not now":"Ahora no","A quiet moment":"Un momento de calma",
+"Use this time in your own way. You can pray, remember, or simply be still.":"Use este tiempo a su manera. Puede orar, recordar o simplemente estar en silencio.","Stay as long as you like.":"Quédese todo el tiempo que quiera.","I am ready":"Ya puedo seguir",
+"You put your love into words. Take a slow breath, and think of the person you wrote to.":"Puso su amor en palabras. Respire despacio y piense en la persona a quien escribió.",
+"You wrote down what you carry. Take a slow breath. You do not have to hold it all right now.":"Escribió lo que lleva por dentro. Respire despacio. No tiene que cargar con todo en este momento.",
+"You said what hurts. Take a slow breath. Nothing more is asked of you today.":"Dijo lo que duele. Respire despacio. Hoy no se le pide nada más.",
+"Send this letter":"Enviar esta carta","Save it as a picture":"Guardarla como imagen","Your letter stays here too, after you send it.":"Su carta también se queda aquí después de enviarla.",
+"After you save the picture, add it to a text or an email.":"Después de guardar la imagen, agréguela a un mensaje o a un correo.",
+"This letter is long. Copy it first, then tap Text it or Email it and paste it in.":"Esta carta es larga. Cópiela primero, luego toque el botón de mensaje o de correo y péguela.",
+"A letter for you":"Una carta para ti","Your letter was handed over to send.":"Su carta pasó a la aplicación que eligió para enviarla.","Sharing did not work here. Please use one of the other buttons.":"Compartir no funcionó aquí. Use uno de los otros botones.",
+"Look for {0} in your downloads.":"Busque {0} en sus descargas.","The picture was not saved. You can try again, or print the letter.":"La imagen no se guardó. Puede intentarlo otra vez o imprimir la carta.","Copied. Now paste it where you want to send it.":"Copiada. Ahora péguela donde quiera enviarla.",
+"Add {0} to my Book of Names":"Agregar a {0} a mi Libro de nombres",
+"Writing can be a way to lay down what you carry and to celebrate the people you love. You can write to your family, your friends, your faith siblings and yourself. You can also send a quick “I love you”, write letters to God and to an enemy, and leave your words and wishes for your family in Glory.":"Escribir puede ser una manera de soltar lo que lleva por dentro y de celebrar a las personas que ama. Puede escribir a su familia, a sus amistades, a sus hermanos de fe y a sí mismo o a sí misma. También puede enviar un “te amo” rápido, escribir cartas a Dios y a un enemigo, y dejar sus palabras y deseos para su familia en Gloria.",
+"This app is for everyday wellness. It does not take the place of medical care or counseling.":"Esta aplicación es para el bienestar de cada día. No reemplaza la atención médica ni la consejería."
+});
